@@ -3,6 +3,13 @@ export type ReportCategory = 'bache' | 'luminaria' | 'microbasural' | 'senaletic
 export type ReportPriority = 'baja' | 'media' | 'alta';
 export type ReportStatus = 'pendiente' | 'en-revision' | 'resuelto';
 
+// Lo que entrega el GPS
+export interface Place {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+}
+
 // Forma que tiene un reporte
 export interface Report {
   id: string;
@@ -17,6 +24,7 @@ export interface Report {
   photo: string | null;
   latitude: number | null;
   longitude: number | null;
+  accuracy: number | null; // margen de error en metros
   address: string | null;
 
   // false = guardado en el teléfono, pero aún no enviado

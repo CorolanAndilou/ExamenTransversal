@@ -77,6 +77,9 @@
       <h2>Ubicación</h2>
       @if (location(); as place) {
       <p>{{ address() ?? place.latitude + ', ' + place.longitude }}</p>
+      @if (place.accuracy) {
+      <p>Precisión: ± {{ place.accuracy }} m</p>
+      }
       <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removeLocation()"
         >Quitar ubicación</ion-button
       >

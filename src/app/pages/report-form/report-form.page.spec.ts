@@ -26,7 +26,7 @@ describe('ReportFormPage', () => {
     const getLocation = vi
       .fn()
       .mockRejectedValueOnce(new Error('sin permiso'))
-      .mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6 });
+      .mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6, accuracy: 12 });
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -68,7 +68,7 @@ describe('ReportFormPage', () => {
     expect(page.address()).toBe('Agustinas, Santiago');
 
     // Si falla la API de direcciones, quedan las coordenadas
-    getLocation.mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6 });
+    getLocation.mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6, accuracy: 12 });
     getAddress.mockRejectedValueOnce(new Error('sin red'));
     await page.getLocation();
     expect(page.location()).not.toBeNull();
@@ -77,7 +77,7 @@ describe('ReportFormPage', () => {
 
     page.removeLocation();
     expect(page.location()).toBeNull();
-    page.location.set({ latitude: -33.4, longitude: -70.6 });
+    page.location.set({ latitude: -33.4, longitude: -70.6, accuracy: 12 });
 
     await page.save();
 
@@ -118,6 +118,7 @@ describe('ReportFormPage', () => {
       photo: 'data:foto',
       latitude: -33,
       longitude: -70,
+      accuracy: 12,
       address: 'Agustinas, Santiago',
       synced: true,
     };

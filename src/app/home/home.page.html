@@ -51,7 +51,17 @@
       </div>
     </div>
   </ion-card>
-  } @empty {
+  } @empty { @if (loading()) { @for (item of [1, 2, 3]; track item) {
+  <ion-card aria-hidden="true">
+    <div class="row">
+      <ion-skeleton-text class="picture" [animated]="true"></ion-skeleton-text>
+      <div class="info loading">
+        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+      </div>
+    </div>
+  </ion-card>
+  } } @else {
   <div class="message">
     @if (reports().length === 0) {
     <h2>Todavía no hay reportes</h2>
@@ -63,5 +73,5 @@
     <ion-button (click)="clearFilters()">Limpiar filtros</ion-button>
     }
   </div>
-  }
+  } }
 </ion-content>

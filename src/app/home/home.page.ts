@@ -16,6 +16,7 @@ import {
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -50,6 +51,7 @@ import { ReportSyncService } from '../services/report-sync.service';
     IonSearchbar,
     IonSegment,
     IonSegmentButton,
+    IonSkeletonText,
     IonTitle,
     IonToolbar,
     RouterLink,
@@ -65,6 +67,7 @@ export class HomePage {
 
   readonly reports = this.storage.reports; // compartida con los demás servicios
   readonly online = inject(ConnectionService).online;
+  readonly loading = this.sync.loading;
   readonly search = signal('');
   readonly status = inject(ReportFilterService).status; // compartido con el menú
 

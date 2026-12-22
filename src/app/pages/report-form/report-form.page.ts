@@ -20,7 +20,7 @@ import {
 import { addIcons } from 'ionicons';
 import { cameraOutline, imagesOutline, locationOutline } from 'ionicons/icons';
 
-import type { Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
+import type { Place, Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
 import { LocationInfoService } from '../../services/location-info.service';
 import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
@@ -88,7 +88,11 @@ export class ReportFormPage {
     this.photo.set(report.photo);
     this.address.set(report.address ?? null);
     if (report.latitude !== null && report.longitude !== null) {
-      this.location.set({ latitude: report.latitude, longitude: report.longitude });
+      this.location.set({
+        latitude: report.latitude,
+        longitude: report.longitude,
+        accuracy: report.accuracy ?? 0,
+      });
     }
   }
 
@@ -119,7 +123,7 @@ export class ReportFormPage {
     this.photo.set(null);
   }
 
-  readonly location = signal<{ latitude: number; longitude: number } | null>(null);
+  readonly location = signal<Place | null>(null);
   readonly address = signal<string | null>(null);
   readonly locationError = signal('');
   readonly locating = signal(false);
@@ -140,7 +144,7 @@ export class ReportFormPage {
   }
 
   // Si no se encuentra la dirección, quedan las coordenadas
-  private async findAddress(place: { latitude: number; longitude: number }): Promise<void> {
+  private async findAddress(place: Place): Promise<void> {
     try {
       const address = await this.locationInfo.getAddress(place.latitude, place.longitude);
       if (this.location() === place) this.address.set(address);
@@ -168,6 +172,7 @@ export class ReportFormPage {
       photo: this.photo(),
       latitude: this.location()?.latitude ?? null,
       longitude: this.location()?.longitude ?? null,
+      accuracy: this.location()?.accuracy || null,
       address: this.address(),
       synced: false,
     };

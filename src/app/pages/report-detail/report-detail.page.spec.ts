@@ -20,6 +20,7 @@ const report = (id: string, title: string): Report => ({
   photo: null,
   latitude: null,
   longitude: null,
+  accuracy: null,
   address: null,
   synced: false,
 });

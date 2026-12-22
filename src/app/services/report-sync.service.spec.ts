@@ -35,5 +35,6 @@ describe('ReportSyncService', () => {
     getAll.mockRejectedValue(new Error('sin red'));
     await expect(TestBed.inject(ReportSyncService).refresh()).rejects.toThrow();
     expect((await storage.load()).length).toBe(3);
+    expect(TestBed.inject(ReportSyncService).loading()).toBe(false);
   });
 });

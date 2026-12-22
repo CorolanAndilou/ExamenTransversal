@@ -3,6 +3,8 @@ import { Camera, CameraErrorCode } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 
+import type { Place } from '../models/report.model';
+
 // Habla con las piezas del teléfono: la cámara y el GPS.
 @Injectable({ providedIn: 'root' })
 export class PeripheralsService {
@@ -41,12 +43,15 @@ export class PeripheralsService {
     );
   }
 
-  // Devuelve dónde está la persona. Si tarda más de 10 segundos, falla
-  async getLocation(): Promise<{ latitude: number; longitude: number }> {
+  // Devuelve dónde está la persona. Primero busca con precisión alta;
+  // si tarda más de 10 segundos, acepta una ubicación aproximada
+  async getLocation(): Promise<Place> {
     await this.askLocationPermission();
 
-    const { coords } = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
-    return { latitude: coords.latitude, longitude: coords.longitude };
+    const { coords } = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 }).catch(() =>
+      Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }),
+    );
+    return { latitude: coords.latitude, longitude: coords.longitude, accuracy: Math.round(coords.accuracy) };
   }
 
   private async askCameraPermission(): Promise<void> {

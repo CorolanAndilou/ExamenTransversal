@@ -16,7 +16,9 @@
   <p>Estado: <app-status-badge [status]="item.status" /></p>
   @if (item.latitude !== null) {
   <p>Ubicación: {{ item.address ?? item.latitude + ', ' + item.longitude }}</p>
-  } @if (item.photo) {
+  @if (item.accuracy) {
+  <p>Precisión: ± {{ item.accuracy }} m</p>
+  } } @if (item.photo) {
   <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
   } @if (item.synced) {
   <p>Enviado</p>

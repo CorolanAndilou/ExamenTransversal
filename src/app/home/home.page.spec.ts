@@ -16,6 +16,7 @@ describe('HomePage', () => {
   let fixture: ComponentFixture<HomePage>;
 
   const refresh = vi.fn();
+  const loading = signal(false);
   const show = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
@@ -23,7 +24,7 @@ describe('HomePage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: ReportSyncService, useValue: { refresh } },
+        { provide: ReportSyncService, useValue: { refresh, loading } },
         { provide: ConnectionService, useValue: { start: () => Promise.resolve(), online: signal(true) } },
         { provide: MessageService, useValue: { show } },
       ],
@@ -46,6 +47,7 @@ describe('HomePage', () => {
       createdAt: '',
       latitude: null,
       longitude: null,
+      accuracy: null,
       address: null,
       synced: false,
     } as const;
@@ -69,6 +71,7 @@ describe('HomePage', () => {
       photo: null,
       latitude: null,
       longitude: null,
+      accuracy: null,
       address: null,
       synced: true,
     } as const;
@@ -113,5 +116,17 @@ describe('HomePage', () => {
     expect(component.reports().length).toBe(1);
     expect(show).toHaveBeenLastCalledWith('Sin conexión. Mostramos lo guardado');
     expect(complete).toHaveBeenCalledTimes(2);
+  });
+
+  it('muestra la carga mientras llegan los reportes', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    loading.set(true);
+    fixture.detectChanges();
+    expect(element.querySelectorAll('ion-skeleton-text').length).toBeGreaterThan(0);
+    expect(element.textContent).not.toContain('Todavía no hay reportes');
+
+    loading.set(false);
+    fixture.detectChanges();
+    expect(element.textContent).toContain('Todavía no hay reportes');
   });
 });

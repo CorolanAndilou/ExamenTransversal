@@ -6,8 +6,8 @@ import { environment } from '../../environments/environment';
 import type { Report } from '../models/report.model';
 
 // Así llega un reporte desde Firebase, que no guarda los datos vacíos
-type ReportDto = Omit<Report, 'photo' | 'latitude' | 'longitude' | 'address'> &
-  Partial<Pick<Report, 'photo' | 'latitude' | 'longitude' | 'address'>>;
+type ReportDto = Omit<Report, 'photo' | 'latitude' | 'longitude' | 'accuracy' | 'address'> &
+  Partial<Pick<Report, 'photo' | 'latitude' | 'longitude' | 'accuracy' | 'address'>>;
 
 // Habla con la base de datos en internet (Firebase, por REST)
 @Injectable({ providedIn: 'root' })
@@ -24,6 +24,7 @@ export class ReportApiService {
       photo: item.photo ?? null,
       latitude: item.latitude ?? null,
       longitude: item.longitude ?? null,
+      accuracy: item.accuracy ?? null,
       address: item.address ?? null,
     }));
   }
