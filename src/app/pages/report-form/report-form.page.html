@@ -9,67 +9,94 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <form [formGroup]="form" (ngSubmit)="save()">
-    <ion-input
-      formControlName="title"
-      label="Título"
-      labelPlacement="stacked"
-      errorText="Escribe al menos 5 letras"
-    ></ion-input>
+<ion-content>
+  <form [formGroup]="form">
+    <section>
+      <h2>Datos del problema</h2>
+      <ion-input
+        formControlName="title"
+        label="Título"
+        labelPlacement="stacked"
+        errorText="Escribe al menos 5 letras"
+      ></ion-input>
 
-    <ion-textarea
-      formControlName="description"
-      label="Descripción"
-      labelPlacement="stacked"
-      errorText="Cuenta qué pasa"
-    ></ion-textarea>
+      <ion-textarea
+        formControlName="description"
+        label="Descripción"
+        labelPlacement="stacked"
+        errorText="Cuenta qué pasa"
+      ></ion-textarea>
 
-    <ion-select formControlName="category" label="Categoría" labelPlacement="stacked">
-      <ion-select-option value="bache">Bache</ion-select-option>
-      <ion-select-option value="luminaria">Luminaria</ion-select-option>
-      <ion-select-option value="microbasural">Microbasural</ion-select-option>
-      <ion-select-option value="senaletica">Señalética</ion-select-option>
-      <ion-select-option value="fuga-agua">Fuga de agua</ion-select-option>
-    </ion-select>
+      <ion-select formControlName="category" label="Categoría" labelPlacement="stacked">
+        <ion-select-option value="bache">Bache</ion-select-option>
+        <ion-select-option value="luminaria">Luminaria</ion-select-option>
+        <ion-select-option value="microbasural">Microbasural</ion-select-option>
+        <ion-select-option value="senaletica">Señalética</ion-select-option>
+        <ion-select-option value="fuga-agua">Fuga de agua</ion-select-option>
+      </ion-select>
 
-    <ion-select formControlName="priority" label="Prioridad" labelPlacement="stacked">
-      <ion-select-option value="baja">Baja</ion-select-option>
-      <ion-select-option value="media">Media</ion-select-option>
-      <ion-select-option value="alta">Alta</ion-select-option>
-    </ion-select>
+      <ion-select formControlName="priority" label="Prioridad" labelPlacement="stacked">
+        <ion-select-option value="baja">Baja</ion-select-option>
+        <ion-select-option value="media">Media</ion-select-option>
+        <ion-select-option value="alta">Alta</ion-select-option>
+      </ion-select>
 
-    @if (editing()) {
-    <ion-select formControlName="status" label="Estado" labelPlacement="stacked">
-      <ion-select-option value="pendiente">Pendiente</ion-select-option>
-      <ion-select-option value="en-revision">En revisión</ion-select-option>
-      <ion-select-option value="resuelto">Resuelto</ion-select-option>
-    </ion-select>
-    } @if (photo()) {
-    <img [src]="photo()" alt="Foto del reporte" />
-    <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removePhoto()"
-      >Quitar foto</ion-button
-    >
-    }
-    <ion-button type="button" expand="block" fill="outline" (click)="takePhoto()">Tomar foto</ion-button>
-    <ion-button type="button" expand="block" fill="outline" (click)="pickPhoto()">Elegir foto</ion-button>
-    @if (photoError()) {
-    <p role="alert">{{ photoError() }}</p>
-    } @if (location(); as place) {
-    <p>Ubicación: {{ address() ?? place.latitude + ', ' + place.longitude }}</p>
-    <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removeLocation()"
-      >Quitar ubicación</ion-button
-    >
-    }
-    <ion-button type="button" expand="block" fill="outline" [disabled]="locating()" (click)="getLocation()">
-      {{ locating() ? 'Buscando...' : 'Usar mi ubicación' }}
-    </ion-button>
-    @if (locationError()) {
-    <p role="alert">{{ locationError() }}</p>
-    }
+      @if (editing()) {
+      <ion-select formControlName="status" label="Estado" labelPlacement="stacked">
+        <ion-select-option value="pendiente">Pendiente</ion-select-option>
+        <ion-select-option value="en-revision">En revisión</ion-select-option>
+        <ion-select-option value="resuelto">Resuelto</ion-select-option>
+      </ion-select>
+      }
+    </section>
 
-    <ion-button type="submit" expand="block" [disabled]="form.invalid || sending()"
-      >{{ sending() ? 'Enviando...' : 'Guardar' }}</ion-button
-    >
+    <section>
+      <h2>Foto</h2>
+      @if (photo()) {
+      <img class="photo" [src]="photo()" alt="Foto del reporte" />
+      <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removePhoto()"
+        >Quitar foto</ion-button
+      >
+      }
+      <div class="buttons">
+        <ion-button type="button" fill="outline" (click)="takePhoto()">
+          <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+          Tomar foto
+        </ion-button>
+        <ion-button type="button" fill="outline" (click)="pickPhoto()">
+          <ion-icon slot="start" name="images-outline" aria-hidden="true"></ion-icon>
+          Elegir foto
+        </ion-button>
+      </div>
+      @if (photoError()) {
+      <p class="error" role="alert">{{ photoError() }}</p>
+      }
+    </section>
+
+    <section>
+      <h2>Ubicación</h2>
+      @if (location(); as place) {
+      <p>{{ address() ?? place.latitude + ', ' + place.longitude }}</p>
+      <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removeLocation()"
+        >Quitar ubicación</ion-button
+      >
+      }
+      <ion-button type="button" expand="block" fill="outline" [disabled]="locating()" (click)="getLocation()">
+        <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+        {{ locating() ? 'Buscando...' : 'Usar mi ubicación' }}
+      </ion-button>
+      @if (locationError()) {
+      <p class="error" role="alert">{{ locationError() }}</p>
+      }
+    </section>
   </form>
 </ion-content>
+
+<ion-footer>
+  @if (form.invalid) {
+  <p class="hint">Completa el título y la descripción para guardar</p>
+  }
+  <ion-button class="save" expand="block" [disabled]="form.invalid || sending()" (click)="save()">
+    {{ sending() ? 'Enviando...' : 'Guardar' }}
+  </ion-button>
+</ion-footer>

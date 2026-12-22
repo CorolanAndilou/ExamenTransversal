@@ -6,7 +6,9 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
+  IonIcon,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -15,6 +17,8 @@ import {
   IonToolbar,
   NavController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { cameraOutline, imagesOutline, locationOutline } from 'ionicons/icons';
 
 import type { Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
 import { LocationInfoService } from '../../services/location-info.service';
@@ -26,13 +30,16 @@ import { ReportApiService } from '../../services/report-api.service';
 @Component({
   selector: 'app-report-form',
   templateUrl: 'report-form.page.html',
+  styleUrls: ['report-form.page.scss'],
   imports: [
     ReactiveFormsModule,
     IonBackButton,
     IonButton,
     IonButtons,
     IonContent,
+    IonFooter,
     IonHeader,
+    IonIcon,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -62,6 +69,10 @@ export class ReportFormPage {
 
   // El reporte que se edita, o null si es uno nuevo
   readonly editing = signal<Report | null>(null);
+
+  constructor() {
+    addIcons({ cameraOutline, imagesOutline, locationOutline });
+  }
 
   // Si la dirección trae un id, llena el formulario con ese reporte
   async ionViewWillEnter(): Promise<void> {

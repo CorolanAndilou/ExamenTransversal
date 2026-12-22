@@ -49,9 +49,27 @@ ion-card {
     margin: 6px 0 0;
     font-size: 14px;
   }
+
+  .unsent {
+    color: var(--status-offline);
+    font-weight: 700;
+  }
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .message {
   padding: 48px 24px;
   text-align: center;
+}
+
+.high {
+  color: var(--ion-color-danger);
+  font-weight: 700;
 }

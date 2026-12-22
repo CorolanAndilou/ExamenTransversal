@@ -38,8 +38,16 @@
       }
       <div class="info">
         <h2>{{ report.title }}</h2>
-        <app-status-badge [status]="report.status" />
-        <p>{{ labels[report.category] }} · {{ report.synced ? 'Enviado' : 'Sin enviar' }}</p>
+        <div class="tags">
+          <app-status-badge [status]="report.status" />
+          <span [class.high]="report.priority === 'alta'">Prioridad {{ report.priority}}</span>
+        </div>
+        <p>{{ labels[report.category] }} · {{ report.createdAt | date: 'd/M/y' }}</p>
+        @if (report.address) {
+        <p>{{ report.address }}</p>
+        } @if (!report.synced) {
+        <p class="unsent">Sin enviar</p>
+        }
       </div>
     </div>
   </ion-card>

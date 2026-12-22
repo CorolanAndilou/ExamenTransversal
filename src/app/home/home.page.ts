@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RefresherCustomEvent } from '@ionic/angular';
@@ -35,6 +36,7 @@ import { ReportSyncService } from '../services/report-sync.service';
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
   imports: [
+    DatePipe,
     IonButton,
     IonButtons,
     IonCard,
