@@ -19,4 +19,14 @@ describe('ReportApiService', () => {
     request.flush(report);
     await expect(sending).resolves.toBeUndefined();
   });
+
+  it('borra el reporte con DELETE', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const removing = TestBed.inject(ReportApiService).remove('7');
+
+    const request = TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/reports/7.json`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+    await expect(removing).resolves.toBeUndefined();
+  });
 });

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { AlertController, NavController } from '@ionic/angular';
 
 import type { Report } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
@@ -67,16 +68,56 @@ describe('ReportDetailPage', () => {
     const page = fixture.componentInstance;
     await page.ionViewWillEnter();
     fixture.detectChanges();
-    expect(element.querySelector('ion-content ion-button')).not.toBeNull();
+    expect(element.textContent).toContain('Reenviar');
 
     await page.resend(report('2', 'Segundo'));
-    expect(page.sendError()).not.toBe('');
+    expect(page.errorText()).not.toBe('');
     expect((await storage.load()).map((r) => r.synced)).toEqual([false, false]);
 
     await page.resend(report('2', 'Segundo'));
     fixture.detectChanges();
-    expect(page.sendError()).toBe('');
+    expect(page.errorText()).toBe('');
     expect((await storage.load()).map((r) => r.synced)).toEqual([false, true]);
-    expect(element.querySelector('ion-content ion-button')).toBeNull();
+    expect(element.textContent).not.toContain('Reenviar');
+  });
+
+  it('elimina solo si se confirma, y conserva el reporte si falla internet', async () => {
+    localStorage.clear();
+    const onDidDismiss = vi.fn().mockResolvedValueOnce({ role: 'cancel' }).mockResolvedValue({ role: 'destructive' });
+    const remove = vi.fn().mockRejectedValueOnce(new Error('sin red')).mockResolvedValue(undefined);
+    const navigateBack = vi.fn().mockResolvedValue(true);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ReportApiService, useValue: { remove } },
+        { provide: NavController, useValue: { navigateBack } },
+        {
+          provide: AlertController,
+          useValue: { create: () => Promise.resolve({ present: () => Promise.resolve(), onDidDismiss }) },
+        },
+      ],
+    });
+    const storage = TestBed.inject(OfflineStorageService);
+    const sent = { ...report('1', 'Enviado'), synced: true };
+    const pending = report('2', 'Sin enviar');
+    await storage.save([sent, pending]);
+    const page = TestBed.createComponent(ReportDetailPage).componentInstance;
+
+    await page.remove(sent); // cancela
+    expect(remove).not.toHaveBeenCalled();
+    expect((await storage.load()).length).toBe(2);
+
+    await page.remove(sent); // confirma, sin red
+    expect(page.errorText()).not.toBe('');
+    expect((await storage.load()).length).toBe(2);
+    expect(navigateBack).not.toHaveBeenCalled();
+
+    await page.remove(sent); // confirma, con red
+    expect((await storage.load()).map((r) => r.id)).toEqual(['2']);
+    expect(navigateBack).toHaveBeenCalledWith('/tabs/home');
+
+    await page.remove(pending); // nunca se envió: no llama a internet
+    expect(remove).toHaveBeenCalledTimes(2);
+    expect(await storage.load()).toEqual([]);
   });
 });

@@ -8,24 +8,28 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  @if (report(); as item) { @if (item.photo) {
-  <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
-  }
+  @if (report(); as item) {
   <h1>{{ item.title }}</h1>
   <p>{{ item.description }}</p>
   <p>Categoría: {{ item.category }}</p>
   <p>Estado: {{ item.status }}</p>
   @if (item.latitude !== null) {
   <p>Ubicación: {{ item.latitude }}, {{ item.longitude }}</p>
+  } @if (item.photo) {
+  <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
   } @if (item.synced) {
   <p>Enviado</p>
   } @else {
   <p>Sin enviar</p>
-  <ion-button expand="block" [disabled]="sending()" (click)="resend(item)">
+  <ion-button expand="block" [disabled]="sending() || deleting()" (click)="resend(item)">
     {{ sending() ? 'Enviando...' : 'Reenviar' }}
   </ion-button>
-  } @if (sendError()) {
-  <p role="alert">{{ sendError() }}</p>
+  }
+  <ion-button expand="block" fill="outline" color="danger" [disabled]="sending() || deleting()" (click)="remove(item)">
+    {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
+  </ion-button>
+  @if (errorText()) {
+  <p role="alert">{{ errorText() }}</p>
   } } @else {
   <p>No encontramos este reporte</p>
   }

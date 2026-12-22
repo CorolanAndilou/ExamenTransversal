@@ -22,4 +22,10 @@ export class OfflineStorageService {
     const reports = await this.load();
     await this.save(reports.map((report) => (report.id === changed.id ? changed : report)));
   }
+
+  // Conserva todos los reportes, menos el que tiene ese id
+  async remove(id: string): Promise<void> {
+    const reports = await this.load();
+    await this.save(reports.filter((report) => report.id !== id));
+  }
 }

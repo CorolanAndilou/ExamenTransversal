@@ -1,6 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  AlertController,
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
 
 import type { Report } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
@@ -15,11 +25,14 @@ import { ReportApiService } from '../../services/report-api.service';
 export class ReportDetailPage {
   private readonly storage = inject(OfflineStorageService);
   private readonly api = inject(ReportApiService);
+  private readonly alerts = inject(AlertController);
+  private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
 
   readonly report = signal<Report | null>(null);
   readonly sending = signal(false);
-  readonly sendError = signal('');
+  readonly deleting = signal(false);
+  readonly errorText = signal('');
 
   async ionViewWillEnter(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
@@ -28,7 +41,7 @@ export class ReportDetailPage {
   }
 
   async resend(report: Report): Promise<void> {
-    this.sendError.set('');
+    this.errorText.set('');
     this.sending.set(true);
     try {
       const sent = { ...report, synced: true };
@@ -36,9 +49,40 @@ export class ReportDetailPage {
       await this.storage.update(sent); // el cuaderno
       this.report.set(sent); // la pantalla
     } catch {
-      this.sendError.set('No se pudo enviar. Revisa tu conexión e intenta de nuevo.');
+      this.errorText.set('No se pudo enviar. Revisa tu conexión e intenta de nuevo.');
     } finally {
       this.sending.set(false);
     }
+  }
+
+  async remove(report: Report): Promise<void> {
+    if (!(await this.confirmRemove())) return;
+
+    this.errorText.set('');
+    this.deleting.set(true);
+    try {
+      if (report.synced) await this.api.remove(report.id); // internet
+      await this.storage.remove(report.id); // el teléfono
+      await this.nav.navigateBack('/tabs/home');
+    } catch {
+      this.errorText.set('No se pudo eliminar. Revisa tu conexión e intenta de nuevo.');
+    } finally {
+      this.deleting.set(false);
+    }
+  }
+
+  // Pregunta «¿Seguro?» y devuelve true solo si toca Eliminar
+  private async confirmRemove(): Promise<boolean> {
+    const alert = await this.alerts.create({
+      header: '¿Eliminar este reporte?',
+      message: 'No podrás recuperarlo.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Eliminar', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'destructive';
   }
 }

@@ -15,4 +15,10 @@ export class ReportApiService {
     const url = `${environment.apiUrl}/reports/${report.id}.json`;
     await firstValueFrom(this.http.put(url, report).pipe(timeout(10000)));
   }
+
+  // Borra el reporte de internet
+  async remove(id: string): Promise<void> {
+    const url = `${environment.apiUrl}/reports/${id}.json`;
+    await firstValueFrom(this.http.delete(url).pipe(timeout(10000)));
+  }
 }
