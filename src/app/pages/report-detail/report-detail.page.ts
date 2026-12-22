@@ -9,6 +9,7 @@ import { ReportApiService } from '../../services/report-api.service';
 @Component({
   selector: 'app-report-detail',
   templateUrl: 'report-detail.page.html',
+  styleUrls: ['report-detail.page.scss'],
   imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
 })
 export class ReportDetailPage {

@@ -9,7 +9,7 @@
 
 <ion-content class="ion-padding">
   @if (report(); as item) { @if (item.photo) {
-  <img [src]="item.photo" [alt]="'Foto de ' + item.title" />
+  <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
   }
   <h1>{{ item.title }}</h1>
   <p>{{ item.description }}</p>
