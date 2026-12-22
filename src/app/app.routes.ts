@@ -14,6 +14,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/report-detail/report-detail.page').then((m) => m.ReportDetailPage),
       },
       {
+        path: 'home/editar/:id',
+        loadComponent: () => import('./pages/report-form/report-form.page').then((m) => m.ReportFormPage),
+      },
+      {
         path: 'nuevo',
         loadComponent: () => import('./pages/report-form/report-form.page').then((m) => m.ReportFormPage),
       },

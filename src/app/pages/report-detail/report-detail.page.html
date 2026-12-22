@@ -25,6 +25,7 @@
     {{ sending() ? 'Enviando...' : 'Reenviar' }}
   </ion-button>
   }
+  <ion-button expand="block" fill="outline" [routerLink]="['/tabs/home/editar', item.id]">Editar</ion-button>
   <ion-button expand="block" fill="outline" color="danger" [disabled]="sending() || deleting()" (click)="remove(item)">
     {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
   </ion-button>

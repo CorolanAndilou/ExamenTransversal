@@ -28,6 +28,7 @@ describe('rutas', () => {
     for (const [url, tag] of [
       ['/tabs/home', 'app-home'],
       ['/tabs/home/reporte/1', 'app-report-detail'],
+      ['/tabs/home/editar/1', 'app-report-form'],
       ['/tabs/nuevo', 'app-report-form'],
       ['/tabs/resumen', 'app-summary'],
     ]) {

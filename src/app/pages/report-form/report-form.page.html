@@ -1,6 +1,11 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Nuevo reporte</ion-title>
+    @if (editing(); as item) {
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/tabs/home/reporte/' + item.id"></ion-back-button>
+    </ion-buttons>
+    }
+    <ion-title>{{ editing() ? 'Editar reporte' : 'Nuevo reporte' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NavController } from '@ionic/angular';
 
+import type { Report } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { PeripheralsService } from '../../services/peripherals.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -82,5 +83,54 @@ describe('ReportFormPage', () => {
     const all = await TestBed.inject(OfflineStorageService).load();
     expect(all.map((r) => r.synced)).toEqual([true, false]);
     expect(page.sending()).toBe(false);
+  });
+
+  it('edita el mismo reporte sin crear otro', async () => {
+    localStorage.clear();
+    const old: Report = {
+      id: '5',
+      title: 'Título viejo',
+      description: 'Igual',
+      category: 'fuga-agua',
+      priority: 'alta',
+      status: 'en-revision',
+      createdAt: 'ayer',
+      photo: 'data:foto',
+      latitude: -33,
+      longitude: -70,
+      synced: true,
+    };
+    const send = vi.fn().mockRejectedValueOnce(new Error('sin red')).mockResolvedValue(undefined);
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } },
+        { provide: NavController, useValue: { navigateBack: () => Promise.resolve(true) } },
+        { provide: ReportApiService, useValue: { send } },
+        { provide: PeripheralsService, useValue: {} },
+      ],
+    });
+    const storage = TestBed.inject(OfflineStorageService);
+    await storage.save([old, { ...old, id: '6' }]);
+
+    const edit = async (title: string): Promise<void> => {
+      const page = TestBed.createComponent(ReportFormPage).componentInstance;
+      await page.ionViewWillEnter();
+      expect(page.form.getRawValue().category).toBe('fuga-agua');
+      page.form.patchValue({ title });
+      await page.save();
+    };
+
+    await edit('Sin red'); // queda pendiente de envío
+    expect(await storage.load()).toEqual([
+      { ...old, title: 'Sin red', synced: false },
+      { ...old, id: '6' },
+    ]);
+
+    await edit('Con red');
+    expect(await storage.load()).toEqual([
+      { ...old, title: 'Con red' },
+      { ...old, id: '6' },
+    ]);
   });
 });

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AlertController,
   IonBackButton,
@@ -20,7 +20,7 @@ import { ReportApiService } from '../../services/report-api.service';
   selector: 'app-report-detail',
   templateUrl: 'report-detail.page.html',
   styleUrls: ['report-detail.page.scss'],
-  imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
+  imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar, RouterLink],
 })
 export class ReportDetailPage {
   private readonly storage = inject(OfflineStorageService);
@@ -61,7 +61,7 @@ export class ReportDetailPage {
     this.errorText.set('');
     this.deleting.set(true);
     try {
-      if (report.synced) await this.api.remove(report.id); // internet
+      await this.api.remove(report.id); // internet
       await this.storage.remove(report.id); // el teléfono
       await this.nav.navigateBack('/tabs/home');
     } catch {

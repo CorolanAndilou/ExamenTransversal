@@ -1,7 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import {
+  IonBackButton,
   IonButton,
+  IonButtons,
   IonContent,
   IonHeader,
   IonInput,
@@ -23,7 +26,9 @@ import { ReportApiService } from '../../services/report-api.service';
   templateUrl: 'report-form.page.html',
   imports: [
     ReactiveFormsModule,
+    IonBackButton,
     IonButton,
+    IonButtons,
     IonContent,
     IonHeader,
     IonInput,
@@ -39,6 +44,7 @@ export class ReportFormPage {
   private readonly api = inject(ReportApiService);
   private readonly peripherals = inject(PeripheralsService);
   private readonly nav = inject(NavController);
+  private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   // Cada campo: [valor inicial, reglas]
@@ -47,6 +53,26 @@ export class ReportFormPage {
     description: ['', Validators.required],
     category: ['bache' as ReportCategory, Validators.required],
   });
+
+  // El reporte que se edita, o null si es uno nuevo
+  readonly editing = signal<Report | null>(null);
+
+  // Si la dirección trae un id, llena el formulario con ese reporte
+  async ionViewWillEnter(): Promise<void> {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+
+    const reports = await this.storage.load();
+    const report = reports.find((item) => item.id === id);
+    if (!report) return;
+
+    this.editing.set(report);
+    this.form.patchValue(report);
+    this.photo.set(report.photo);
+    if (report.latitude !== null && report.longitude !== null) {
+      this.location.set({ latitude: report.latitude, longitude: report.longitude });
+    }
+  }
 
   readonly photo = signal<string | null>(null);
   readonly photoError = signal('');
@@ -90,12 +116,14 @@ export class ReportFormPage {
   async save(): Promise<void> {
     this.sending.set(true);
 
+    const previous = this.editing();
     const report: Report = {
-      ...this.form.getRawValue(),
       id: Date.now().toString(),
       priority: 'media',
       status: 'pendiente',
       createdAt: new Date().toISOString(),
+      ...previous, // al editar, conserva el id y lo demás
+      ...this.form.getRawValue(),
       photo: this.photo(),
       latitude: this.location()?.latitude ?? null,
       longitude: this.location()?.longitude ?? null,
@@ -103,14 +131,18 @@ export class ReportFormPage {
     };
 
     // 1. Primero en el teléfono
-    const saved = await this.storage.load();
-    await this.storage.save([...saved, report]);
+    if (previous) {
+      await this.storage.update(report);
+    } else {
+      const saved = await this.storage.load();
+      await this.storage.save([...saved, report]);
+    }
 
     // 2. Después a internet
     try {
       const sent = { ...report, synced: true };
       await this.api.send(sent);
-      await this.storage.save([...saved, sent]);
+      await this.storage.update(sent);
     } catch {
       // Sin conexión: queda en el teléfono con synced en false
     }
