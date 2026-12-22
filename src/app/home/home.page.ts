@@ -7,6 +7,8 @@ import {
   IonButtons,
   IonCard,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonIcon,
   IonLabel,
@@ -21,7 +23,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { imageOutline } from 'ionicons/icons';
+import { addOutline, imageOutline } from 'ionicons/icons';
 
 import { StatusBadgeComponent } from '../components/status-badge/status-badge.component';
 import { CATEGORY_LABELS } from '../models/report.model';
@@ -42,6 +44,8 @@ import { ReportSyncService } from '../services/report-sync.service';
     IonButtons,
     IonCard,
     IonContent,
+    IonFab,
+    IonFabButton,
     IonHeader,
     IonIcon,
     IonLabel,
@@ -86,10 +90,9 @@ export class HomePage {
   });
 
   constructor() {
-    addIcons({ imageOutline });
+    addIcons({ addOutline, imageOutline });
   }
 
-  // Ionic ejecuta esto cada vez que se entra a la página
   async ionViewWillEnter(): Promise<void> {
     this.reports.set(await this.storage.load());
   }
