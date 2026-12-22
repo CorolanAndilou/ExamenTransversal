@@ -18,5 +18,8 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+
+    // Espera a que Ionic termine de cargar sus piezas antes de cerrar la prueba
+    await new Promise((resolve) => setTimeout(resolve, 500));
   });
 });
