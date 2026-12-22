@@ -16,7 +16,7 @@ import {
   NavController,
 } from '@ionic/angular';
 
-import type { Report, ReportCategory } from '../../models/report.model';
+import type { Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { PeripheralsService } from '../../services/peripherals.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -52,6 +52,8 @@ export class ReportFormPage {
     title: ['', [Validators.required, Validators.minLength(5)]],
     description: ['', Validators.required],
     category: ['bache' as ReportCategory, Validators.required],
+    priority: ['media' as ReportPriority, Validators.required],
+    status: ['pendiente' as ReportStatus, Validators.required],
   });
 
   // El reporte que se edita, o null si es uno nuevo
@@ -119,8 +121,6 @@ export class ReportFormPage {
     const previous = this.editing();
     const report: Report = {
       id: Date.now().toString(),
-      priority: 'media',
-      status: 'pendiente',
       createdAt: new Date().toISOString(),
       ...previous, // al editar, conserva el id y lo demás
       ...this.form.getRawValue(),

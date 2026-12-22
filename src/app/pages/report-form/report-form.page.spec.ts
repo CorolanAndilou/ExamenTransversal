@@ -36,7 +36,8 @@ describe('ReportFormPage', () => {
     fixture.detectChanges();
     expect(page.form.invalid).toBe(true);
 
-    page.form.setValue({ title: 'Poste apagado', description: 'Sin luz', category: 'luminaria' });
+    expect(page.form.getRawValue()).toMatchObject({ priority: 'media', status: 'pendiente' });
+    page.form.patchValue({ title: 'Poste apagado', description: 'Sin luz', category: 'luminaria', priority: 'alta' });
     expect(page.form.valid).toBe(true);
 
     await page.takePhoto();
@@ -69,6 +70,8 @@ describe('ReportFormPage', () => {
     expect(saved[0]).toMatchObject({
       title: 'Poste apagado',
       category: 'luminaria',
+      priority: 'alta',
+      status: 'pendiente',
       synced: true,
       photo: 'data:foto',
     });
@@ -78,7 +81,7 @@ describe('ReportFormPage', () => {
     expect(page.form.getRawValue().title).toBe('');
 
     // Sin red: se conserva en el teléfono como no enviado
-    page.form.setValue({ title: 'Sin conexión', description: 'x', category: 'bache' });
+    page.form.patchValue({ title: 'Sin conexión', description: 'x' });
     await page.save();
     const all = await TestBed.inject(OfflineStorageService).load();
     expect(all.map((r) => r.synced)).toEqual([true, false]);
@@ -117,19 +120,19 @@ describe('ReportFormPage', () => {
       const page = TestBed.createComponent(ReportFormPage).componentInstance;
       await page.ionViewWillEnter();
       expect(page.form.getRawValue().category).toBe('fuga-agua');
-      page.form.patchValue({ title });
+      page.form.patchValue({ title, status: 'resuelto' });
       await page.save();
     };
 
     await edit('Sin red'); // queda pendiente de envío
     expect(await storage.load()).toEqual([
-      { ...old, title: 'Sin red', synced: false },
+      { ...old, title: 'Sin red', status: 'resuelto', synced: false },
       { ...old, id: '6' },
     ]);
 
     await edit('Con red');
     expect(await storage.load()).toEqual([
-      { ...old, title: 'Con red' },
+      { ...old, title: 'Con red', status: 'resuelto' },
       { ...old, id: '6' },
     ]);
   });

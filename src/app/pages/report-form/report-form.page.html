@@ -33,7 +33,19 @@
       <ion-select-option value="fuga-agua">Fuga de agua</ion-select-option>
     </ion-select>
 
-    @if (photo()) {
+    <ion-select formControlName="priority" label="Prioridad" labelPlacement="stacked">
+      <ion-select-option value="baja">Baja</ion-select-option>
+      <ion-select-option value="media">Media</ion-select-option>
+      <ion-select-option value="alta">Alta</ion-select-option>
+    </ion-select>
+
+    @if (editing()) {
+    <ion-select formControlName="status" label="Estado" labelPlacement="stacked">
+      <ion-select-option value="pendiente">Pendiente</ion-select-option>
+      <ion-select-option value="en-revision">En revisión</ion-select-option>
+      <ion-select-option value="resuelto">Resuelto</ion-select-option>
+    </ion-select>
+    } @if (photo()) {
     <img [src]="photo()" alt="Foto del reporte" />
     <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removePhoto()"
       >Quitar foto</ion-button
