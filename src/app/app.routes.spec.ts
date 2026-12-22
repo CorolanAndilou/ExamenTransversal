@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
+import { ConnectionService } from './services/connection.service';
 import { OfflineStorageService } from './services/offline-storage.service';
 import { ReportApiService } from './services/report-api.service';
 
@@ -13,7 +15,8 @@ describe('rutas', () => {
       providers: [
         provideIonicAngular(),
         provideRouter(routes),
-        { provide: OfflineStorageService, useValue: { load: () => Promise.resolve([]) } },
+        { provide: OfflineStorageService, useValue: { load: () => Promise.resolve([]), reports: signal([]) } },
+        { provide: ConnectionService, useValue: { start: () => Promise.resolve(), online: signal(true) } },
         { provide: ReportApiService, useValue: {} },
       ],
     });

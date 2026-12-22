@@ -1,8 +1,10 @@
+import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { RefresherCustomEvent } from '@ionic/angular';
 
+import { ConnectionService } from '../services/connection.service';
 import { MessageService } from '../services/message.service';
 import { ReportFilterService } from '../services/report-filter.service';
 import { ReportSyncService } from '../services/report-sync.service';
@@ -17,10 +19,12 @@ describe('HomePage', () => {
   const show = vi.fn().mockResolvedValue(undefined);
 
   beforeEach(async () => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: ReportSyncService, useValue: { refresh } },
+        { provide: ConnectionService, useValue: { start: () => Promise.resolve(), online: signal(true) } },
         { provide: MessageService, useValue: { show } },
       ],
     });

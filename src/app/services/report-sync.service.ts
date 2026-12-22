@@ -23,4 +23,15 @@ export class ReportSyncService {
     await this.storage.save(reports);
     return reports;
   }
+
+  async sendPending(): Promise<void> {
+    const saved = await this.storage.load();
+    const pending = saved.filter((report) => !report.synced);
+
+    for (const report of pending) {
+      const sent = { ...report, synced: true };
+      await this.api.send(sent);
+      await this.storage.update(sent);
+    }
+  }
 }

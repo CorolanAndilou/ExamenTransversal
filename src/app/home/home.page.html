@@ -12,7 +12,9 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  @if (reports().length > 0) {
+  @if (!online()) {
+  <p class="offline" role="status">Sin conexión: tus reportes se guardan en el teléfono</p>
+  } @if (reports().length > 0) {
   <ion-searchbar
     placeholder="Buscar reporte"
     [debounce]="300"

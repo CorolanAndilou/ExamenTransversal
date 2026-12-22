@@ -15,6 +15,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
+import { ConnectionService } from './services/connection.service';
 import { ReportFilterService } from './services/report-filter.service';
 
 @Component({
@@ -38,4 +39,8 @@ import { ReportFilterService } from './services/report-filter.service';
 })
 export class AppComponent {
   readonly filter = inject(ReportFilterService);
+
+  constructor() {
+    void inject(ConnectionService).start();
+  }
 }

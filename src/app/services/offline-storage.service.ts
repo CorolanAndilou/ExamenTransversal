@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 
 import type { Report } from '../models/report.model';
@@ -8,13 +8,19 @@ import type { Report } from '../models/report.model';
 export class OfflineStorageService {
   private readonly KEY = 'reports';
 
+  // La lista más reciente. Las páginas que la usan se actualizan solas
+  readonly reports = signal<Report[]>([]);
+
   async save(reports: Report[]): Promise<void> {
     await Preferences.set({ key: this.KEY, value: JSON.stringify(reports) });
+    this.reports.set(reports);
   }
 
   async load(): Promise<Report[]> {
     const { value } = await Preferences.get({ key: this.KEY });
-    return value ? JSON.parse(value) : [];
+    const reports: Report[] = value ? JSON.parse(value) : [];
+    this.reports.set(reports);
+    return reports;
   }
 
   // Cambia un solo reporte y deja los demás igual

@@ -1,3 +1,13 @@
+// Aviso cuando no hay internet
+.offline {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--status-offline);
+  color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+}
+
 ion-card {
   margin: 12px 16px;
   border-radius: 12px;

@@ -22,8 +22,8 @@ import { addIcons } from 'ionicons';
 import { imageOutline } from 'ionicons/icons';
 
 import { StatusBadgeComponent } from '../components/status-badge/status-badge.component';
-import type { Report } from '../models/report.model';
 import { CATEGORY_LABELS } from '../models/report.model';
+import { ConnectionService } from '../services/connection.service';
 import { MessageService } from '../services/message.service';
 import { OfflineStorageService } from '../services/offline-storage.service';
 import type { StatusFilter } from '../services/report-filter.service';
@@ -61,7 +61,8 @@ export class HomePage {
 
   readonly labels = CATEGORY_LABELS;
 
-  readonly reports = signal<Report[]>([]);
+  readonly reports = this.storage.reports; // compartida con los demás servicios
+  readonly online = inject(ConnectionService).online;
   readonly search = signal('');
   readonly status = inject(ReportFilterService).status; // compartido con el menú
 

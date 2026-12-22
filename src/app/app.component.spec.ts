@@ -1,13 +1,18 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { AppComponent } from './app.component';
+import { ConnectionService } from './services/connection.service';
 
 describe('AppComponent', () => {
   it('should create the app', async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: ConnectionService, useValue: { start: () => Promise.resolve(), online: signal(true) } },
+      ],
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);
