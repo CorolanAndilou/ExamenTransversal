@@ -1,7 +1,111 @@
+// Cada sección es una tarjeta, igual que en el formulario
+section {
+  margin: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+h1,
+h2 {
+  margin: 0 0 12px;
+  color: var(--ion-color-primary);
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.high {
+  color: var(--ion-color-danger);
+  font-weight: 700;
+}
+
+.description {
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+// Un dato con su ícono
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+
+  ion-icon {
+    flex: none;
+    color: var(--status-offline);
+    font-size: 22px;
+  }
+
+  p {
+    margin: 0;
+    line-height: 22px;
+  }
+
+  small {
+    display: block;
+    color: var(--status-offline);
+    font-size: 14px;
+  }
+}
+
 .photo {
   display: block;
   margin: 0 auto;
   max-width: 100%;
   max-height: 320px;
   border-radius: 12px;
+}
+
+.missing {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+// Acciones, siempre a la vista
+ion-footer {
+  padding: 8px 16px;
+  background: #ffffff;
+}
+
+ion-button {
+  min-height: 48px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+
+  ion-button {
+    flex: 1;
+  }
+}
+
+.resend {
+  --background: var(--app-accent);
+  --background-activated: var(--app-accent);
+  --color: var(--app-accent-text);
+  font-weight: 700;
+}
+
+.error {
+  margin: 4px 0;
+  color: var(--ion-color-danger);
+  text-align: center;
 }

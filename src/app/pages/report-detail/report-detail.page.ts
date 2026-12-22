@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -6,11 +7,23 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
+  IonIcon,
   IonTitle,
   IonToolbar,
   NavController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  calendarOutline,
+  cloudDoneOutline,
+  cloudOfflineOutline,
+  createOutline,
+  locationOutline,
+  pricetagOutline,
+  trashOutline,
+} from 'ionicons/icons';
 
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import type { Report } from '../../models/report.model';
@@ -25,11 +38,14 @@ import { ReportApiService } from '../../services/report-api.service';
   templateUrl: 'report-detail.page.html',
   styleUrls: ['report-detail.page.scss'],
   imports: [
+    DatePipe,
     IonBackButton,
     IonButton,
     IonButtons,
     IonContent,
+    IonFooter,
     IonHeader,
+    IonIcon,
     IonTitle,
     IonToolbar,
     RouterLink,
@@ -49,6 +65,18 @@ export class ReportDetailPage {
   readonly sending = signal(false);
   readonly deleting = signal(false);
   readonly errorText = signal('');
+
+  constructor() {
+    addIcons({
+      calendarOutline,
+      cloudDoneOutline,
+      cloudOfflineOutline,
+      createOutline,
+      locationOutline,
+      pricetagOutline,
+      trashOutline,
+    });
+  }
 
   async ionViewWillEnter(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');

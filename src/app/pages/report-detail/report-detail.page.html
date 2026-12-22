@@ -7,34 +7,71 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-content>
   @if (report(); as item) {
-  <h1>{{ item.title }}</h1>
-  <p>{{ item.description }}</p>
-  <p>Categoría: {{ labels[item.category] }}</p>
-  <p>Prioridad: {{ item.priority }}</p>
-  <p>Estado: <app-status-badge [status]="item.status" /></p>
-  @if (item.latitude !== null) {
-  <p>Ubicación: {{ item.address ?? item.latitude + ', ' + item.longitude }}</p>
-  @if (item.accuracy) {
-  <p>Precisión: ± {{ item.accuracy }} m</p>
-  } } @if (item.photo) {
-  <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
-  } @if (item.synced) {
-  <p>Enviado</p>
-  } @else {
-  <p>Sin enviar</p>
-  <ion-button expand="block" [disabled]="sending() || deleting()" (click)="resend(item)">
+  <section>
+    <h1>{{ item.title }}</h1>
+    <div class="tags">
+      <app-status-badge [status]="item.status" />
+      <span [class.high]="item.priority === 'alta'">Prioridad {{ item.priority }}</span>
+    </div>
+    <p class="description">{{ item.description }}</p>
+  </section>
+
+  <section>
+    <h2>Información</h2>
+    <div class="fact">
+      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+      <p>{{ labels[item.category] }}</p>
+    </div>
+    <div class="fact">
+      <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+      <p>{{ item.createdAt | date: 'd/M/y, H:mm' }}</p>
+    </div>
+    @if (item.latitude !== null) {
+    <div class="fact">
+      <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+      <p>
+        {{ item.address ?? item.latitude + ', ' + item.longitude }} @if (item.accuracy) {
+        <small>Precisión: ± {{ item.accuracy }} m</small>
+        }
+      </p>
+    </div>
+    }
+    <div class="fact">
+      <ion-icon [name]="item.synced ? 'cloud-done-outline' : 'cloud-offline-outline'" aria-hidden="true"></ion-icon>
+      <p>{{ item.synced ? 'Enviado' : 'Sin enviar: está guardado en este equipo' }}</p>
+    </div>
+  </section>
+
+  @if (item.photo) {
+  <section>
+    <h2>Foto</h2>
+    <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
+  </section>
+  } } @else {
+  <p class="missing">No encontramos este reporte</p>
+  }
+</ion-content>
+
+@if (report(); as item) {
+<ion-footer>
+  @if (errorText()) {
+  <p class="error" role="alert">{{ errorText() }}</p>
+  } @if (!item.synced) {
+  <ion-button class="resend" expand="block" [disabled]="sending() || deleting()" (click)="resend(item)">
     {{ sending() ? 'Enviando...' : 'Reenviar' }}
   </ion-button>
   }
-  <ion-button expand="block" fill="outline" [routerLink]="['/tabs/home/editar', item.id]">Editar</ion-button>
-  <ion-button expand="block" fill="outline" color="danger" [disabled]="sending() || deleting()" (click)="remove(item)">
-    {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
-  </ion-button>
-  @if (errorText()) {
-  <p role="alert">{{ errorText() }}</p>
-  } } @else {
-  <p>No encontramos este reporte</p>
-  }
-</ion-content>
+  <div class="buttons">
+    <ion-button fill="outline" color="danger" [disabled]="sending() || deleting()" (click)="remove(item)">
+      <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+      {{ deleting() ? 'Eliminando...' : 'Eliminar' }}
+    </ion-button>
+    <ion-button [routerLink]="['/tabs/home/editar', item.id]">
+      <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+      Editar
+    </ion-button>
+  </div>
+</ion-footer>
+}
