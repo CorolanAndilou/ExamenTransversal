@@ -1,0 +1,31 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reportes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+    @for (report of reports(); track report.id) {
+    <ion-item button [routerLink]="['/reporte', report.id]">
+      @if (report.photo) {
+      <ion-thumbnail slot="start">
+        <img [src]="report.photo" [alt]="'Foto de ' + report.title" />
+      </ion-thumbnail>
+      }
+      <ion-label>
+        <h2>{{ report.title }}</h2>
+        <p>{{ report.status }}</p>
+        <p>{{ report.category }}</p>
+        <p>{{ report.synced ? 'Enviado' : 'Sin enviar' }}</p>
+      </ion-label>
+    </ion-item>
+    } @empty {
+    <ion-item>
+      <ion-label>Todavía no hay reportes</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <ion-button expand="block" routerLink="/nuevo">Nuevo reporte</ion-button>
+</ion-content>

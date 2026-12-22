@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (report(); as item) { @if (item.photo) {
+  <img [src]="item.photo" [alt]="'Foto de ' + item.title" />
+  }
+  <h1>{{ item.title }}</h1>
+  <p>{{ item.description }}</p>
+  <p>Categoría: {{ item.category }}</p>
+  <p>Estado: {{ item.status }}</p>
+  @if (item.latitude !== null) {
+  <p>Ubicación: {{ item.latitude }}, {{ item.longitude }}</p>
+  } @if (item.synced) {
+  <p>Enviado</p>
+  } @else {
+  <p>Sin enviar</p>
+  <ion-button expand="block" [disabled]="sending()" (click)="resend(item)">
+    {{ sending() ? 'Enviando...' : 'Reenviar' }}
+  </ion-button>
+  } @if (sendError()) {
+  <p role="alert">{{ sendError() }}</p>
+  } } @else {
+  <p>No encontramos este reporte</p>
+  }
+</ion-content>

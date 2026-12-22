@@ -1,0 +1,129 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonTextarea,
+  IonTitle,
+  IonToolbar,
+  NavController,
+} from '@ionic/angular';
+
+import type { Report, ReportCategory } from '../../models/report.model';
+import { OfflineStorageService } from '../../services/offline-storage.service';
+import { PeripheralsService } from '../../services/peripherals.service';
+import { ReportApiService } from '../../services/report-api.service';
+
+@Component({
+  selector: 'app-report-form',
+  templateUrl: 'report-form.page.html',
+  imports: [
+    ReactiveFormsModule,
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonTextarea,
+    IonTitle,
+    IonToolbar,
+  ],
+})
+export class ReportFormPage {
+  private readonly storage = inject(OfflineStorageService);
+  private readonly api = inject(ReportApiService);
+  private readonly peripherals = inject(PeripheralsService);
+  private readonly nav = inject(NavController);
+  private readonly fb = inject(FormBuilder).nonNullable;
+
+  // Cada campo: [valor inicial, reglas]
+  readonly form = this.fb.group({
+    title: ['', [Validators.required, Validators.minLength(5)]],
+    description: ['', Validators.required],
+    category: ['bache' as ReportCategory, Validators.required],
+  });
+
+  readonly photo = signal<string | null>(null);
+  readonly photoError = signal('');
+
+  async takePhoto(): Promise<void> {
+    this.photoError.set('');
+    try {
+      const newPhoto = await this.peripherals.takePhoto();
+      if (newPhoto) this.photo.set(newPhoto);
+    } catch {
+      this.photoError.set('No se pudo tomar la foto. Revisa el permiso de cámara.');
+    }
+  }
+
+  removePhoto(): void {
+    this.photo.set(null);
+  }
+
+  readonly location = signal<{ latitude: number; longitude: number } | null>(null);
+  readonly locationError = signal('');
+  readonly locating = signal(false);
+
+  async getLocation(): Promise<void> {
+    this.locationError.set('');
+    this.locating.set(true);
+    try {
+      this.location.set(await this.peripherals.getLocation());
+    } catch {
+      this.locationError.set('No se pudo obtener la ubicación. Puedes guardar igual.');
+    } finally {
+      this.locating.set(false);
+    }
+  }
+
+  removeLocation(): void {
+    this.location.set(null);
+  }
+
+  readonly sending = signal(false);
+
+  async save(): Promise<void> {
+    this.sending.set(true);
+
+    const report: Report = {
+      ...this.form.getRawValue(),
+      id: Date.now().toString(),
+      priority: 'media',
+      status: 'pendiente',
+      createdAt: new Date().toISOString(),
+      photo: this.photo(),
+      latitude: this.location()?.latitude ?? null,
+      longitude: this.location()?.longitude ?? null,
+      synced: false,
+    };
+
+    // 1. Primero en el teléfono
+    const saved = await this.storage.load();
+    await this.storage.save([...saved, report]);
+
+    // 2. Después a internet
+    try {
+      const sent = { ...report, synced: true };
+      await this.api.send(sent);
+      await this.storage.save([...saved, sent]);
+    } catch {
+      // Sin conexión: queda en el teléfono con synced en false
+    }
+
+    this.sending.set(false);
+
+    this.form.reset();
+    this.photo.set(null);
+    this.location.set(null);
+    await this.nav.navigateBack('/home');
+  }
+}

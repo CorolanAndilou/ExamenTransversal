@@ -1,0 +1,66 @@
+import { Injectable } from '@angular/core';
+import { Camera, CameraErrorCode } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
+import { Geolocation } from '@capacitor/geolocation';
+
+// Habla con las piezas del teléfono: la cámara y el GPS.
+@Injectable({ providedIn: 'root' })
+export class PeripheralsService {
+  // Devuelve la foto como texto, o null si la persona cancela
+  async takePhoto(): Promise<string | null> {
+    await this.askCameraPermission();
+
+    try {
+      const photo = await Camera.takePhoto({ quality: 70, webUseInput: true });
+      return photo.webPath ? await this.toSmallText(photo.webPath) : null;
+    } catch (error) {
+      const { code, message } = error as { code?: string; message?: string };
+      // El teléfono avisa con un código; el navegador, con un mensaje
+      if (code === CameraErrorCode.TakePhotoCancelled || message?.includes('cancelled')) return null;
+      throw error;
+    }
+  }
+
+  // Devuelve dónde está la persona. Si tarda más de 10 segundos, falla
+  async getLocation(): Promise<{ latitude: number; longitude: number }> {
+    await this.askLocationPermission();
+
+    const { coords } = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+    return { latitude: coords.latitude, longitude: coords.longitude };
+  }
+
+  private async askCameraPermission(): Promise<void> {
+    // En el navegador no hace falta pedirlo
+    if (!Capacitor.isNativePlatform()) return;
+
+    let { camera } = await Camera.checkPermissions();
+    if (camera !== 'granted') {
+      ({ camera } = await Camera.requestPermissions({ permissions: ['camera'] }));
+    }
+    if (camera !== 'granted') throw new Error('Sin permiso de cámara');
+  }
+
+  private async askLocationPermission(): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let { location, coarseLocation } = await Geolocation.checkPermissions();
+    if (location !== 'granted' && coarseLocation !== 'granted') {
+      ({ location, coarseLocation } = await Geolocation.requestPermissions());
+    }
+    // La ubicación aproximada (coarse) también sirve
+    if (location !== 'granted' && coarseLocation !== 'granted') throw new Error('Sin permiso de ubicación');
+  }
+
+  // Achica la foto a 1024 px como máximo y la convierte en texto (base64)
+  private async toSmallText(path: string): Promise<string> {
+    const file = await (await fetch(path)).blob();
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 1024 / Math.max(image.width, image.height));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.7);
+  }
+}

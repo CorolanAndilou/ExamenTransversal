@@ -1,0 +1,7 @@
+{
+  "name": "EXAMTRANS",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,86 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { NavController } from '@ionic/angular';
+
+import { OfflineStorageService } from '../../services/offline-storage.service';
+import { PeripheralsService } from '../../services/peripherals.service';
+import { ReportApiService } from '../../services/report-api.service';
+
+import { ReportFormPage } from './report-form.page';
+
+describe('ReportFormPage', () => {
+  it('valida y guarda un reporte', async () => {
+    localStorage.clear();
+    const navigateBack = vi.fn().mockResolvedValue(true);
+    const send = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('sin red'));
+    const takePhoto = vi
+      .fn()
+      .mockResolvedValueOnce('data:foto')
+      .mockResolvedValueOnce(null)
+      .mockRejectedValueOnce(new Error('sin permiso'));
+    const getLocation = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('sin permiso'))
+      .mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6 });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: NavController, useValue: { navigateBack } },
+        { provide: ReportApiService, useValue: { send } },
+        { provide: PeripheralsService, useValue: { takePhoto, getLocation } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ReportFormPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(page.form.invalid).toBe(true);
+
+    page.form.setValue({ title: 'Poste apagado', description: 'Sin luz', category: 'luminaria' });
+    expect(page.form.valid).toBe(true);
+
+    await page.takePhoto();
+    expect(page.photo()).toBe('data:foto');
+    await page.takePhoto(); // cancelar conserva la foto anterior
+    expect(page.photo()).toBe('data:foto');
+    expect(page.photoError()).toBe('');
+    await page.takePhoto();
+    expect(page.photoError()).not.toBe('');
+
+    page.removePhoto();
+    expect(page.photo()).toBeNull();
+    page.photo.set('data:foto');
+
+    await page.getLocation();
+    expect(page.locationError()).not.toBe('');
+    expect(page.location()).toBeNull();
+    expect(page.locating()).toBe(false);
+    await page.getLocation();
+    expect(page.locationError()).toBe('');
+
+    page.removeLocation();
+    expect(page.location()).toBeNull();
+    page.location.set({ latitude: -33.4, longitude: -70.6 });
+
+    await page.save();
+
+    const saved = await TestBed.inject(OfflineStorageService).load();
+    expect(saved.length).toBe(1);
+    expect(saved[0]).toMatchObject({
+      title: 'Poste apagado',
+      category: 'luminaria',
+      synced: true,
+      photo: 'data:foto',
+    });
+    expect(navigateBack).toHaveBeenCalledWith('/home');
+    expect(page.photo()).toBeNull();
+    expect(page.location()).toBeNull();
+    expect(page.form.getRawValue().title).toBe('');
+
+    // Sin red: se conserva en el teléfono como no enviado
+    page.form.setValue({ title: 'Sin conexión', description: 'x', category: 'bache' });
+    await page.save();
+    const all = await TestBed.inject(OfflineStorageService).load();
+    expect(all.map((r) => r.synced)).toEqual([true, false]);
+    expect(page.sending()).toBe(false);
+  });
+});

@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Nuevo reporte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <ion-input
+      formControlName="title"
+      label="Título"
+      labelPlacement="stacked"
+      errorText="Escribe al menos 5 letras"
+    ></ion-input>
+
+    <ion-textarea
+      formControlName="description"
+      label="Descripción"
+      labelPlacement="stacked"
+      errorText="Cuenta qué pasa"
+    ></ion-textarea>
+
+    <ion-select formControlName="category" label="Categoría" labelPlacement="stacked">
+      <ion-select-option value="bache">Bache</ion-select-option>
+      <ion-select-option value="luminaria">Luminaria</ion-select-option>
+      <ion-select-option value="microbasural">Microbasural</ion-select-option>
+      <ion-select-option value="senaletica">Señalética</ion-select-option>
+      <ion-select-option value="fuga-agua">Fuga de agua</ion-select-option>
+    </ion-select>
+
+    @if (photo()) {
+    <img [src]="photo()" alt="Foto del reporte" />
+    <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removePhoto()"
+      >Quitar foto</ion-button
+    >
+    }
+    <ion-button type="button" expand="block" fill="outline" (click)="takePhoto()">Tomar foto</ion-button>
+    @if (photoError()) {
+    <p role="alert">{{ photoError() }}</p>
+    } @if (location(); as place) {
+    <p>Ubicación: {{ place.latitude }}, {{ place.longitude }}</p>
+    <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removeLocation()"
+      >Quitar ubicación</ion-button
+    >
+    }
+    <ion-button type="button" expand="block" fill="outline" [disabled]="locating()" (click)="getLocation()">
+      {{ locating() ? 'Buscando...' : 'Usar mi ubicación' }}
+    </ion-button>
+    @if (locationError()) {
+    <p role="alert">{{ locationError() }}</p>
+    }
+
+    <ion-button type="submit" expand="block" [disabled]="form.invalid || sending()"
+      >{{ sending() ? 'Enviando...' : 'Guardar' }}</ion-button
+    >
+  </form>
+</ion-content>
