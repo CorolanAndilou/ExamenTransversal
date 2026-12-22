@@ -17,6 +17,7 @@ export interface Report {
   photo: string | null;
   latitude: number | null;
   longitude: number | null;
+  address: string | null;
 
   // false = guardado en el teléfono, pero aún no enviado
   synced: boolean;

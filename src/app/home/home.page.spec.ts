@@ -46,6 +46,7 @@ describe('HomePage', () => {
       createdAt: '',
       latitude: null,
       longitude: null,
+      address: null,
       synced: false,
     } as const;
     component.reports.set([
@@ -68,6 +69,7 @@ describe('HomePage', () => {
       photo: null,
       latitude: null,
       longitude: null,
+      address: null,
       synced: true,
     } as const;
     component.reports.set([

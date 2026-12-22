@@ -55,7 +55,7 @@
     @if (photoError()) {
     <p role="alert">{{ photoError() }}</p>
     } @if (location(); as place) {
-    <p>Ubicación: {{ place.latitude }}, {{ place.longitude }}</p>
+    <p>Ubicación: {{ address() ?? place.latitude + ', ' + place.longitude }}</p>
     <ion-button type="button" expand="block" fill="clear" color="danger" (click)="removeLocation()"
       >Quitar ubicación</ion-button
     >

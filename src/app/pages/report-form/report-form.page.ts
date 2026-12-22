@@ -17,6 +17,7 @@ import {
 } from '@ionic/angular';
 
 import type { Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
+import { LocationInfoService } from '../../services/location-info.service';
 import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { PeripheralsService } from '../../services/peripherals.service';
@@ -44,6 +45,7 @@ export class ReportFormPage {
   private readonly storage = inject(OfflineStorageService);
   private readonly api = inject(ReportApiService);
   private readonly peripherals = inject(PeripheralsService);
+  private readonly locationInfo = inject(LocationInfoService);
   private readonly messages = inject(MessageService);
   private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
@@ -73,6 +75,7 @@ export class ReportFormPage {
     this.editing.set(report);
     this.form.patchValue(report);
     this.photo.set(report.photo);
+    this.address.set(report.address ?? null);
     if (report.latitude !== null && report.longitude !== null) {
       this.location.set({ latitude: report.latitude, longitude: report.longitude });
     }
@@ -96,6 +99,7 @@ export class ReportFormPage {
   }
 
   readonly location = signal<{ latitude: number; longitude: number } | null>(null);
+  readonly address = signal<string | null>(null);
   readonly locationError = signal('');
   readonly locating = signal(false);
 
@@ -103,7 +107,10 @@ export class ReportFormPage {
     this.locationError.set('');
     this.locating.set(true);
     try {
-      this.location.set(await this.peripherals.getLocation());
+      const place = await this.peripherals.getLocation();
+      this.location.set(place);
+      this.address.set(null);
+      await this.findAddress(place);
     } catch {
       this.locationError.set('No se pudo obtener la ubicación. Puedes guardar igual.');
     } finally {
@@ -111,8 +118,19 @@ export class ReportFormPage {
     }
   }
 
+  // Si no se encuentra la dirección, quedan las coordenadas
+  private async findAddress(place: { latitude: number; longitude: number }): Promise<void> {
+    try {
+      const address = await this.locationInfo.getAddress(place.latitude, place.longitude);
+      if (this.location() === place) this.address.set(address);
+    } catch {
+      this.address.set(null);
+    }
+  }
+
   removeLocation(): void {
     this.location.set(null);
+    this.address.set(null);
   }
 
   readonly sending = signal(false);
@@ -129,6 +147,7 @@ export class ReportFormPage {
       photo: this.photo(),
       latitude: this.location()?.latitude ?? null,
       longitude: this.location()?.longitude ?? null,
+      address: this.address(),
       synced: false,
     };
 
@@ -156,6 +175,7 @@ export class ReportFormPage {
     this.form.reset();
     this.photo.set(null);
     this.location.set(null);
+    this.address.set(null);
     await this.nav.navigateBack('/tabs/home');
   }
 }

@@ -15,7 +15,7 @@
   <p>Prioridad: {{ item.priority }}</p>
   <p>Estado: <app-status-badge [status]="item.status" /></p>
   @if (item.latitude !== null) {
-  <p>Ubicación: {{ item.latitude }}, {{ item.longitude }}</p>
+  <p>Ubicación: {{ item.address ?? item.latitude + ', ' + item.longitude }}</p>
   } @if (item.photo) {
   <img class="photo" [src]="item.photo" [alt]="'Foto de ' + item.title" />
   } @if (item.synced) {

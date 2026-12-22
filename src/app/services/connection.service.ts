@@ -30,7 +30,7 @@ export class ConnectionService {
     if (reports.every((report) => report.synced)) return;
 
     try {
-      await this.sync.sendPeding();
+      await this.sync.sendPending();
       await this.messages.show('Reportes pendientes enviados');
     } catch {
       // Siguen guardados: se intentará la próxima vez que vuelva la conexión

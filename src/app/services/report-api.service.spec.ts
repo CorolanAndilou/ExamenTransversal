@@ -37,7 +37,9 @@ describe('ReportApiService', () => {
 
     const reading = service.getAll();
     http.expectOne(`${environment.apiUrl}/reports.json`).flush({ '7': { id: '7', title: 'Bache' } });
-    expect(await reading).toEqual([{ id: '7', title: 'Bache', photo: null, latitude: null, longitude: null }]);
+    expect(await reading).toEqual([
+      { id: '7', title: 'Bache', photo: null, latitude: null, longitude: null, address: null },
+    ]);
 
     const empty = service.getAll();
     http.expectOne(`${environment.apiUrl}/reports.json`).flush(null);

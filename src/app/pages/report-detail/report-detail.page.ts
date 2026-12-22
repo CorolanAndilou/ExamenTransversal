@@ -87,7 +87,7 @@ export class ReportDetailPage {
       this.deleting.set(false);
     }
   }
-  
+
   private async confirmRemove(): Promise<boolean> {
     const alert = await this.alerts.create({
       header: '¿Eliminar este reporte?',
