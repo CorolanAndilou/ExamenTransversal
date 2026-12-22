@@ -187,6 +187,7 @@ export class ReportFormPage {
 
     // 2. Después a internet
     try {
+      await this.peripherals.vibrate();
       const sent = { ...report, synced: true };
       await this.api.send(sent);
       await this.storage.update(sent);

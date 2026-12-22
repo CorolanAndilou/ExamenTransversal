@@ -13,6 +13,7 @@ import { ReportFormPage } from './report-form.page';
 
 describe('ReportFormPage', () => {
   const getAddress = vi.fn().mockResolvedValue('Agustinas, Santiago');
+  const vibrate = vi.fn().mockResolvedValue(undefined);
   const show = vi.fn().mockResolvedValue(undefined);
   it('valida y guarda un reporte', async () => {
     localStorage.clear();
@@ -34,7 +35,7 @@ describe('ReportFormPage', () => {
         { provide: MessageService, useValue: { show } },
         { provide: NavController, useValue: { navigateBack } },
         { provide: ReportApiService, useValue: { send } },
-        { provide: PeripheralsService, useValue: { takePhoto, getLocation } },
+        { provide: PeripheralsService, useValue: { takePhoto, getLocation, vibrate } },
       ],
     });
     const fixture = TestBed.createComponent(ReportFormPage);
@@ -101,6 +102,7 @@ describe('ReportFormPage', () => {
     await page.save();
     const all = await TestBed.inject(OfflineStorageService).load();
     expect(all.map((r) => r.synced)).toEqual([true, false]);
+    expect(vibrate).toHaveBeenCalledTimes(2); // vibra con y sin internet
     expect(show.mock.calls).toEqual([['Reporte enviado'], ['Guardado en el teléfono, sin enviar']]);
     expect(page.sending()).toBe(false);
   });
@@ -131,7 +133,7 @@ describe('ReportFormPage', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } },
         { provide: NavController, useValue: { navigateBack: () => Promise.resolve(true) } },
         { provide: ReportApiService, useValue: { send } },
-        { provide: PeripheralsService, useValue: {} },
+        { provide: PeripheralsService, useValue: { vibrate } },
       ],
     });
     const storage = TestBed.inject(OfflineStorageService);

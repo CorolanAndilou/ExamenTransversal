@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { Camera, CameraErrorCode } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import { Haptics, NotificationType } from '@capacitor/haptics';
 
 import type { Place } from '../models/report.model';
 
-// Habla con las piezas del teléfono: la cámara y el GPS.
+// Habla con las piezas del teléfono: la cámara, el GPS y la vibración.
 @Injectable({ providedIn: 'root' })
 export class PeripheralsService {
   // Devuelve la foto como texto, o null si la persona cancela
@@ -52,6 +53,11 @@ export class PeripheralsService {
       Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }),
     );
     return { latitude: coords.latitude, longitude: coords.longitude, accuracy: Math.round(coords.accuracy) };
+  }
+
+  // Vibración breve para confirmar. Si el equipo no puede vibrar, no pasa nada
+  async vibrate(): Promise<void> {
+    await Haptics.notification({ type: NotificationType.Success }).catch(() => undefined);
   }
 
   private async askCameraPermission(): Promise<void> {
