@@ -13,10 +13,11 @@ describe('ConnectionService', () => {
   it('envía solo lo pendiente cuando vuelve internet', async () => {
     localStorage.clear();
     const send = vi.fn().mockRejectedValueOnce(new Error('falla')).mockResolvedValue(undefined);
+    const getAll = vi.fn(() => Promise.resolve(storage.reports().filter((r) => r.synced)));
     const show = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [
-        { provide: ReportApiService, useValue: { send } },
+        { provide: ReportApiService, useValue: { send, getAll } },
         { provide: MessageService, useValue: { show } },
       ],
     });
@@ -38,7 +39,9 @@ describe('ConnectionService', () => {
     expect(storage.reports().every((r) => r.synced)).toBe(true);
     expect(show).toHaveBeenCalledTimes(1);
 
-    await connection.onChange(true); // ya no queda nada
+    getAll.mockResolvedValueOnce([report('9', true)]);
+    await connection.onChange(true); // ya no queda nada: solo trae lo nuevo
+    expect(storage.reports().map((r) => r.id)).toEqual(['9']);
     expect(send).toHaveBeenCalledTimes(2);
   });
 });

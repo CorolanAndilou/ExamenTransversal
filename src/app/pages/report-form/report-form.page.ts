@@ -94,6 +94,16 @@ export class ReportFormPage {
     }
   }
 
+  async pickPhoto(): Promise<void> {
+    this.photoError.set('');
+    try {
+      const newPhoto = await this.peripherals.pickPhoto();
+      if (newPhoto) this.photo.set(newPhoto);
+    } catch {
+      this.photoError.set('Foto no disponible, intente de nuevo.');
+    }
+  }
+
   removePhoto(): void {
     this.photo.set(null);
   }

@@ -52,6 +52,7 @@
     >
     }
     <ion-button type="button" expand="block" fill="outline" (click)="takePhoto()">Tomar foto</ion-button>
+    <ion-button type="button" expand="block" fill="outline" (click)="pickPhoto()">Elegir foto</ion-button>
     @if (photoError()) {
     <p role="alert">{{ photoError() }}</p>
     } @if (location(); as place) {

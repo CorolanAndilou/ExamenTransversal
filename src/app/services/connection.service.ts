@@ -5,7 +5,7 @@ import { MessageService } from './message.service';
 import { OfflineStorageService } from './offline-storage.service';
 import { ReportSyncService } from './report-sync.service';
 
-// Vigila la conexión y envía lo pendiente cuando vuelve internet
+// Al abrir la app o volver internet: envía lo pendiente y trae lo nuevo
 @Injectable({ providedIn: 'root' })
 export class ConnectionService {
   private readonly storage = inject(OfflineStorageService);
@@ -27,11 +27,14 @@ export class ConnectionService {
     if (!connected) return;
 
     const reports = await this.storage.load();
-    if (reports.every((report) => report.synced)) return;
+    const hasPending = reports.some((report) => !report.synced);
 
     try {
-      await this.sync.sendPending();
-      await this.messages.show('Reportes pendientes enviados');
+      if (hasPending) {
+        await this.sync.sendPending();
+        await this.messages.show('Reportes pendientes enviados');
+      }
+      await this.sync.refresh(); // trae los reportes de internet
     } catch {
       // Siguen guardados: se intentará la próxima vez que vuelva la conexión
     }

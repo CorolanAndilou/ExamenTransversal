@@ -14,11 +14,31 @@ export class PeripheralsService {
       const photo = await Camera.takePhoto({ quality: 70, webUseInput: true });
       return photo.webPath ? await this.toSmallText(photo.webPath) : null;
     } catch (error) {
-      const { code, message } = error as { code?: string; message?: string };
-      // El teléfono avisa con un código; el navegador, con un mensaje
-      if (code === CameraErrorCode.TakePhotoCancelled || message?.includes('cancelled')) return null;
+      if (this.isCancelled(error)) return null;
       throw error;
     }
+  }
+
+  // Elige una foto ya guardada. No necesita permiso: Android muestra su propio selector
+  async pickPhoto(): Promise<string | null> {
+    try {
+      const { results } = await Camera.chooseFromGallery({ quality: 70, webUseInput: true });
+      const path = results[0]?.webPath;
+      return path ? await this.toSmallText(path) : null;
+    } catch (error) {
+      if (this.isCancelled(error)) return null;
+      throw error;
+    }
+  }
+
+  // El teléfono avisa con un código; el navegador, con un mensaje
+  private isCancelled(error: unknown): boolean {
+    const { code, message } = error as { code?: string; message?: string };
+    return (
+      code === CameraErrorCode.TakePhotoCancelled ||
+      code === CameraErrorCode.ChooseMediaCancelled ||
+      Boolean(message?.includes('cancelled'))
+    );
   }
 
   // Devuelve dónde está la persona. Si tarda más de 10 segundos, falla
