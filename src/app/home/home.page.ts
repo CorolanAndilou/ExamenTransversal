@@ -1,16 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonThumbnail,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonContent, IonHeader, IonItem, IonLabel, IonList, IonThumbnail, IonTitle, IonToolbar } from '@ionic/angular';
 
 import type { Report } from '../models/report.model';
 import { OfflineStorageService } from '../services/offline-storage.service';
@@ -19,18 +9,7 @@ import { OfflineStorageService } from '../services/offline-storage.service';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [
-    IonButton,
-    IonContent,
-    IonHeader,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonThumbnail,
-    IonTitle,
-    IonToolbar,
-    RouterLink,
-  ],
+  imports: [IonContent, IonHeader, IonItem, IonLabel, IonList, IonThumbnail, IonTitle, IonToolbar, RouterLink],
 })
 export class HomePage {
   private readonly storage = inject(OfflineStorageService);

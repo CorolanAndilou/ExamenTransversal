@@ -7,7 +7,7 @@
 <ion-content>
   <ion-list>
     @for (report of reports(); track report.id) {
-    <ion-item button [routerLink]="['/reporte', report.id]">
+    <ion-item button [routerLink]="['/tabs/home/reporte', report.id]">
       @if (report.photo) {
       <ion-thumbnail slot="start">
         <img [src]="report.photo" [alt]="'Foto de ' + report.title" />
@@ -26,6 +26,4 @@
     </ion-item>
     }
   </ion-list>
-
-  <ion-button expand="block" routerLink="/nuevo">Nuevo reporte</ion-button>
 </ion-content>

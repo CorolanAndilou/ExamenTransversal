@@ -2,20 +2,30 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
-  },
-  {
-    path: 'nuevo',
-    loadComponent: () => import('./pages/report-form/report-form.page').then((m) => m.ReportFormPage),
-  },
-  {
-    path: 'reporte/:id',
-    loadComponent: () => import('./pages/report-detail/report-detail.page').then((m) => m.ReportDetailPage),
+    path: 'tabs',
+    loadComponent: () => import('./pages/tabs/tabs.page').then((m) => m.TabsPage),
+    children: [
+      {
+        path: 'home',
+        loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
+      },
+      {
+        path: 'home/reporte/:id',
+        loadComponent: () => import('./pages/report-detail/report-detail.page').then((m) => m.ReportDetailPage),
+      },
+      {
+        path: 'nuevo',
+        loadComponent: () => import('./pages/report-form/report-form.page').then((m) => m.ReportFormPage),
+      },
+      {
+        path: 'resumen',
+        loadComponent: () => import('./pages/summary/summary.page').then((m) => m.SummaryPage),
+      },
+    ],
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'tabs/home',
     pathMatch: 'full',
   },
 ];

@@ -71,7 +71,7 @@ describe('ReportFormPage', () => {
       synced: true,
       photo: 'data:foto',
     });
-    expect(navigateBack).toHaveBeenCalledWith('/home');
+    expect(navigateBack).toHaveBeenCalledWith('/tabs/home');
     expect(page.photo()).toBeNull();
     expect(page.location()).toBeNull();
     expect(page.form.getRawValue().title).toBe('');

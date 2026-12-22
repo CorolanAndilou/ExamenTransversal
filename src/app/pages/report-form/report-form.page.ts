@@ -1,9 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  IonBackButton,
   IonButton,
-  IonButtons,
   IonContent,
   IonHeader,
   IonInput,
@@ -25,9 +23,7 @@ import { ReportApiService } from '../../services/report-api.service';
   templateUrl: 'report-form.page.html',
   imports: [
     ReactiveFormsModule,
-    IonBackButton,
     IonButton,
-    IonButtons,
     IonContent,
     IonHeader,
     IonInput,
@@ -124,6 +120,6 @@ export class ReportFormPage {
     this.form.reset();
     this.photo.set(null);
     this.location.set(null);
-    await this.nav.navigateBack('/home');
+    await this.nav.navigateBack('/tabs/home');
   }
 }
