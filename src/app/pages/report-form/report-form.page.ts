@@ -17,6 +17,7 @@ import {
 } from '@ionic/angular';
 
 import type { Report, ReportCategory, ReportPriority, ReportStatus } from '../../models/report.model';
+import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { PeripheralsService } from '../../services/peripherals.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -43,6 +44,7 @@ export class ReportFormPage {
   private readonly storage = inject(OfflineStorageService);
   private readonly api = inject(ReportApiService);
   private readonly peripherals = inject(PeripheralsService);
+  private readonly messages = inject(MessageService);
   private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -143,8 +145,10 @@ export class ReportFormPage {
       const sent = { ...report, synced: true };
       await this.api.send(sent);
       await this.storage.update(sent);
+      await this.messages.show('Reporte enviado');
     } catch {
       // Sin conexión: queda en el teléfono con synced en false
+      await this.messages.show('Guardado en el teléfono, sin enviar');
     }
 
     this.sending.set(false);

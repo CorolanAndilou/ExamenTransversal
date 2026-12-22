@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { AlertController, NavController } from '@ionic/angular';
 
 import type { Report } from '../../models/report.model';
+import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { ReportApiService } from '../../services/report-api.service';
 
@@ -26,6 +27,7 @@ async function open(id: string): Promise<string> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: MessageService, useValue: { show: () => Promise.resolve() } },
       { provide: ReportApiService, useValue: { send: () => Promise.resolve() } },
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id }) } } },
       {
@@ -57,6 +59,7 @@ describe('ReportDetailPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: MessageService, useValue: { show: () => Promise.resolve() } },
         { provide: ReportApiService, useValue: { send } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '2' }) } } },
       ],
@@ -89,6 +92,7 @@ describe('ReportDetailPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: MessageService, useValue: { show: () => Promise.resolve() } },
         { provide: ReportApiService, useValue: { remove } },
         { provide: NavController, useValue: { navigateBack } },
         {

@@ -15,6 +15,7 @@ import {
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import type { Report } from '../../models/report.model';
 import { CATEGORY_LABELS } from '../../models/report.model';
+import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { ReportApiService } from '../../services/report-api.service';
 
@@ -38,6 +39,7 @@ export class ReportDetailPage {
   private readonly storage = inject(OfflineStorageService);
   private readonly api = inject(ReportApiService);
   private readonly alerts = inject(AlertController);
+  private readonly messages = inject(MessageService);
   private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
 
@@ -58,9 +60,10 @@ export class ReportDetailPage {
     this.sending.set(true);
     try {
       const sent = { ...report, synced: true };
-      await this.api.send(sent); // el cartero
-      await this.storage.update(sent); // el cuaderno
-      this.report.set(sent); // la pantalla
+      await this.api.send(sent);
+      await this.storage.update(sent);
+      this.report.set(sent);
+      await this.messages.show('Reporte enviado');
     } catch {
       this.errorText.set('No se pudo enviar. Revisa tu conexión e intenta de nuevo.');
     } finally {
@@ -75,16 +78,16 @@ export class ReportDetailPage {
     this.deleting.set(true);
     try {
       await this.api.remove(report.id); // internet
-      await this.storage.remove(report.id); // el teléfono
+      await this.storage.remove(report.id); // teléfono
       await this.nav.navigateBack('/tabs/home');
+      await this.messages.show('Reporte eliminado');
     } catch {
       this.errorText.set('No se pudo eliminar. Revisa tu conexión e intenta de nuevo.');
     } finally {
       this.deleting.set(false);
     }
   }
-
-  // Pregunta «¿Seguro?» y devuelve true solo si toca Eliminar
+  
   private async confirmRemove(): Promise<boolean> {
     const alert = await this.alerts.create({
       header: '¿Eliminar este reporte?',

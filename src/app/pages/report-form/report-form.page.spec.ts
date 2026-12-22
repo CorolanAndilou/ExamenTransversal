@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { NavController } from '@ionic/angular';
 
 import type { Report } from '../../models/report.model';
+import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { PeripheralsService } from '../../services/peripherals.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -10,6 +11,7 @@ import { ReportApiService } from '../../services/report-api.service';
 import { ReportFormPage } from './report-form.page';
 
 describe('ReportFormPage', () => {
+  const show = vi.fn().mockResolvedValue(undefined);
   it('valida y guarda un reporte', async () => {
     localStorage.clear();
     const navigateBack = vi.fn().mockResolvedValue(true);
@@ -26,6 +28,7 @@ describe('ReportFormPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: MessageService, useValue: { show } },
         { provide: NavController, useValue: { navigateBack } },
         { provide: ReportApiService, useValue: { send } },
         { provide: PeripheralsService, useValue: { takePhoto, getLocation } },
@@ -85,6 +88,7 @@ describe('ReportFormPage', () => {
     await page.save();
     const all = await TestBed.inject(OfflineStorageService).load();
     expect(all.map((r) => r.synced)).toEqual([true, false]);
+    expect(show.mock.calls).toEqual([['Reporte enviado'], ['Guardado en el teléfono, sin enviar']]);
     expect(page.sending()).toBe(false);
   });
 
@@ -107,6 +111,7 @@ describe('ReportFormPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: MessageService, useValue: { show } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } },
         { provide: NavController, useValue: { navigateBack: () => Promise.resolve(true) } },
         { provide: ReportApiService, useValue: { send } },
