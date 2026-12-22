@@ -2,11 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonButton,
+  IonButtons,
   IonCard,
   IonContent,
   IonHeader,
   IonIcon,
   IonLabel,
+  IonMenuButton,
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
@@ -17,11 +19,11 @@ import { addIcons } from 'ionicons';
 import { imageOutline } from 'ionicons/icons';
 
 import { StatusBadgeComponent } from '../components/status-badge/status-badge.component';
-import type { Report, ReportStatus } from '../models/report.model';
+import type { Report } from '../models/report.model';
 import { CATEGORY_LABELS } from '../models/report.model';
 import { OfflineStorageService } from '../services/offline-storage.service';
-
-type StatusFilter = ReportStatus | 'todos';
+import type { StatusFilter } from '../services/report-filter.service';
+import { ReportFilterService } from '../services/report-filter.service';
 
 @Component({
   selector: 'app-home',
@@ -29,11 +31,13 @@ type StatusFilter = ReportStatus | 'todos';
   styleUrls: ['home.page.scss'],
   imports: [
     IonButton,
+    IonButtons,
     IonCard,
     IonContent,
     IonHeader,
     IonIcon,
     IonLabel,
+    IonMenuButton,
     IonSearchbar,
     IonSegment,
     IonSegmentButton,
@@ -50,7 +54,7 @@ export class HomePage {
 
   readonly reports = signal<Report[]>([]);
   readonly search = signal('');
-  readonly status = signal<StatusFilter>('todos');
+  readonly status = inject(ReportFilterService).status; // compartido con el menú
 
   // Los reportes que se muestran.
   readonly visible = computed(() => {
@@ -58,7 +62,9 @@ export class HomePage {
     const status = this.status();
 
     return this.reports().filter((report) => {
-      const matchesText = `${report.title} ${report.description} ${this.labels[report.category]}`.toLowerCase().includes(text);
+      const matchesText = `${report.title} ${report.description} ${this.labels[report.category]}`
+        .toLowerCase()
+        .includes(text);
       const matchesStatus = status === 'todos' || report.status === status;
       return matchesText && matchesStatus;
     });

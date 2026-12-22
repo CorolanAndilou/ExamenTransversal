@@ -2,6 +2,8 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ReportFilterService } from '../services/report-filter.service';
+
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -74,5 +76,10 @@ describe('HomePage', () => {
 
     component.clearFilters();
     expect(ids()).toEqual(['1', '2', '3']);
+  });
+
+  it('obedece el filtro elegido en el menú', () => {
+    TestBed.inject(ReportFilterService).status.set('resuelto');
+    expect(component.status()).toBe('resuelto');
   });
 });
