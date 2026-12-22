@@ -1,0 +1,11 @@
+@switch (status()) {
+  @case ('pendiente') {
+    <ion-badge class="pending">Pendiente</ion-badge>
+  }
+  @case ('en-revision') {
+    <ion-badge class="review">En revisión</ion-badge>
+  }
+  @case ('resuelto') {
+    <ion-badge class="solved">Resuelto</ion-badge>
+  }
+}

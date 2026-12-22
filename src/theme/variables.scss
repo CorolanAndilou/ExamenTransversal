@@ -1,2 +1,37 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+// Paleta
+:root {
+  // Principal
+  --ion-color-primary: #2b2d42;
+  --ion-color-primary-rgb: 43, 45, 66;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #26283a;
+  --ion-color-primary-tint: #404255;
+
+  // Acento
+  --app-accent: #ffc400;
+  --app-accent-text: #222222;
+
+  // Fondo de las páginas
+  --app-background: #f7f7f5;
+
+  // Estados de un reporte
+  --status-pending: #f28c28;
+  --status-review: #6a3fa0;
+  --status-solved: #2e7d32;
+  --status-offline: #5f6368;
+}
+
+// Barra de arriba
+ion-header ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+}
+
+ion-header ion-back-button {
+  --color: var(--ion-color-primary-contrast);
+}
+
+ion-content {
+  --background: var(--app-background);
+}

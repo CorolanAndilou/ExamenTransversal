@@ -1,0 +1,19 @@
+ion-tab-button {
+  --color: #5f6368;
+  --color-selected: var(--ion-color-primary);
+  border-top: 3px solid transparent;
+}
+
+// Pestaña donde estoy
+.tab-selected {
+  border-top-color: var(--ion-color-primary);
+  font-weight: bold;
+}
+
+// La acción principal
+.new-tab ion-icon {
+  padding: 2px 16px;
+  border-radius: 16px;
+  background: var(--app-accent);
+  color: var(--app-accent-text);
+}

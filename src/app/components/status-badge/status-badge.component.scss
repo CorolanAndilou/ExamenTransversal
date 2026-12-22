@@ -1,0 +1,16 @@
+ion-badge {
+  --color: #ffffff;
+}
+
+.pending {
+  --background: var(--status-pending);
+  --color: #222222;
+}
+
+.review {
+  --background: var(--status-review);
+}
+
+.solved {
+  --background: var(--status-solved);
+}

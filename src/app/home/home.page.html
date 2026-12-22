@@ -15,7 +15,7 @@
       }
       <ion-label>
         <h2>{{ report.title }}</h2>
-        <p>{{ report.status }}</p>
+        <app-status-badge [status]="report.status" />
         <p>{{ report.category }}</p>
         <p>{{ report.synced ? 'Enviado' : 'Sin enviar' }}</p>
       </ion-label>

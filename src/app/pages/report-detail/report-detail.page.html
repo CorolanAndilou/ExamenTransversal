@@ -13,7 +13,7 @@
   <p>{{ item.description }}</p>
   <p>Categoría: {{ item.category }}</p>
   <p>Prioridad: {{ item.priority }}</p>
-  <p>Estado: {{ item.status }}</p>
+  <p>Estado: <app-status-badge [status]="item.status" /></p>
   @if (item.latitude !== null) {
   <p>Ubicación: {{ item.latitude }}, {{ item.longitude }}</p>
   } @if (item.photo) {

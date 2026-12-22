@@ -6,6 +6,7 @@ import { addCircleOutline, listOutline, statsChartOutline } from 'ionicons/icons
 @Component({
   selector: 'app-tabs',
   templateUrl: 'tabs.page.html',
+  styleUrls: ['tabs.page.scss'],
   imports: [IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs],
 })
 export class TabsPage {

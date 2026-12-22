@@ -12,6 +12,7 @@ import {
   NavController,
 } from '@ionic/angular';
 
+import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import type { Report } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -20,7 +21,17 @@ import { ReportApiService } from '../../services/report-api.service';
   selector: 'app-report-detail',
   templateUrl: 'report-detail.page.html',
   styleUrls: ['report-detail.page.scss'],
-  imports: [IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar, RouterLink],
+  imports: [
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    RouterLink,
+    StatusBadgeComponent,
+  ],
 })
 export class ReportDetailPage {
   private readonly storage = inject(OfflineStorageService);
