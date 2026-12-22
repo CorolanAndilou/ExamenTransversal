@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 
-// Muestra un aviso breve sobre la barra de pestañas
 @Injectable({ providedIn: 'root' })
 export class MessageService {
   private readonly toasts = inject(ToastController);

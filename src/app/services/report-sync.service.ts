@@ -5,13 +5,11 @@ import type { Report } from '../models/report.model';
 import { OfflineStorageService } from './offline-storage.service';
 import { ReportApiService } from './report-api.service';
 
-// Pone de acuerdo al teléfono con internet
 @Injectable({ providedIn: 'root' })
 export class ReportSyncService {
   private readonly api = inject(ReportApiService);
   private readonly storage = inject(OfflineStorageService);
 
-  // true mientras se esperan los reportes de internet
   readonly loading = signal(false);
 
   // Trae los reportes de internet sin perder los que aún no se envían

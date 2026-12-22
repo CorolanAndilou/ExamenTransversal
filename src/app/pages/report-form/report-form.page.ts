@@ -58,7 +58,6 @@ export class ReportFormPage {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
 
-  // Cada campo: [valor inicial, reglas]
   readonly form = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(5)]],
     description: ['', Validators.required],
@@ -67,14 +66,12 @@ export class ReportFormPage {
     status: ['pendiente' as ReportStatus, Validators.required],
   });
 
-  // El reporte que se edita, o null si es uno nuevo
   readonly editing = signal<Report | null>(null);
 
   constructor() {
     addIcons({ cameraOutline, imagesOutline, locationOutline });
   }
 
-  // Si la dirección trae un id, llena el formulario con ese reporte
   async ionViewWillEnter(): Promise<void> {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
@@ -167,7 +164,7 @@ export class ReportFormPage {
     const report: Report = {
       id: Date.now().toString(),
       createdAt: new Date().toISOString(),
-      ...previous, // al editar, conserva el id y lo demás
+      ...previous,
       ...this.form.getRawValue(),
       photo: this.photo(),
       latitude: this.location()?.latitude ?? null,
@@ -177,7 +174,6 @@ export class ReportFormPage {
       synced: false,
     };
 
-    // 1. Primero en el teléfono
     if (previous) {
       await this.storage.update(report);
     } else {
@@ -185,7 +181,6 @@ export class ReportFormPage {
       await this.storage.save([...saved, report]);
     }
 
-    // 2. Después a internet
     try {
       await this.peripherals.vibrate();
       const sent = { ...report, synced: true };

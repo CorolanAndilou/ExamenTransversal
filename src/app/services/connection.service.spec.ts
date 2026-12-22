@@ -29,7 +29,7 @@ describe('ConnectionService', () => {
     expect(connection.online()).toBe(false);
     expect(send).not.toHaveBeenCalled();
 
-    await connection.onChange(true); // falla: nada se pierde
+    await connection.onChange(true);
     expect(show).not.toHaveBeenCalled();
     expect(storage.reports().map((r) => r.synced)).toEqual([true, false, false]);
 
@@ -40,7 +40,7 @@ describe('ConnectionService', () => {
     expect(show).toHaveBeenCalledTimes(1);
 
     getAll.mockResolvedValueOnce([report('9', true)]);
-    await connection.onChange(true); // ya no queda nada: solo trae lo nuevo
+    await connection.onChange(true);
     expect(storage.reports().map((r) => r.id)).toEqual(['9']);
     expect(send).toHaveBeenCalledTimes(2);
   });

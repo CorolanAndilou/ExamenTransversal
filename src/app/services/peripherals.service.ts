@@ -6,10 +6,8 @@ import { Haptics, NotificationType } from '@capacitor/haptics';
 
 import type { Place } from '../models/report.model';
 
-// Habla con las piezas del teléfono: la cámara, el GPS y la vibración.
 @Injectable({ providedIn: 'root' })
 export class PeripheralsService {
-  // Devuelve la foto como texto, o null si la persona cancela
   async takePhoto(): Promise<string | null> {
     await this.askCameraPermission();
 
@@ -82,7 +80,6 @@ export class PeripheralsService {
     if (location !== 'granted' && coarseLocation !== 'granted') throw new Error('Sin permiso de ubicación');
   }
 
-  // Achica la foto a 1024 px como máximo y la convierte en texto (base64)
   private async toSmallText(path: string): Promise<string> {
     const file = await (await fetch(path)).blob();
     const image = await createImageBitmap(file);

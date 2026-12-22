@@ -69,13 +69,12 @@ export class HomePage {
 
   readonly labels = CATEGORY_LABELS;
 
-  readonly reports = this.storage.reports; // compartida con los demás servicios
+  readonly reports = this.storage.reports;
   readonly online = inject(ConnectionService).online;
   readonly loading = this.sync.loading;
   readonly search = signal('');
-  readonly status = inject(ReportFilterService).status; // compartido con el menú
+  readonly status = inject(ReportFilterService).status;
 
-  // Los reportes que se muestran.
   readonly visible = computed(() => {
     const text = this.search().trim().toLowerCase();
     const status = this.status();
@@ -97,7 +96,6 @@ export class HomePage {
     this.reports.set(await this.storage.load());
   }
 
-  // Se ejecuta al deslizar la lista hacia abajo
   async refresh(event: RefresherCustomEvent): Promise<void> {
     try {
       this.reports.set(await this.sync.refresh());

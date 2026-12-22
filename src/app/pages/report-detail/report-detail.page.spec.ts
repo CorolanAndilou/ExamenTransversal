@@ -109,20 +109,20 @@ describe('ReportDetailPage', () => {
     await storage.save([sent, pending]);
     const page = TestBed.createComponent(ReportDetailPage).componentInstance;
 
-    await page.remove(sent); // cancela
+    await page.remove(sent);
     expect(remove).not.toHaveBeenCalled();
     expect((await storage.load()).length).toBe(2);
 
-    await page.remove(sent); // confirma, sin red
+    await page.remove(sent);
     expect(page.errorText()).not.toBe('');
     expect((await storage.load()).length).toBe(2);
     expect(navigateBack).not.toHaveBeenCalled();
 
-    await page.remove(sent); // confirma, con red
+    await page.remove(sent);
     expect((await storage.load()).map((r) => r.id)).toEqual(['2']);
     expect(navigateBack).toHaveBeenCalledWith('/tabs/home');
 
-    await page.remove(pending); // también borra una posible copia en internet
+    await page.remove(pending);
     expect(remove).toHaveBeenLastCalledWith('2');
     expect(await storage.load()).toEqual([]);
   });

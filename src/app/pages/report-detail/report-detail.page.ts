@@ -106,8 +106,8 @@ export class ReportDetailPage {
     this.errorText.set('');
     this.deleting.set(true);
     try {
-      await this.api.remove(report.id); // internet
-      await this.storage.remove(report.id); // teléfono
+      await this.api.remove(report.id);
+      await this.storage.remove(report.id);
       await this.nav.navigateBack('/tabs/home');
       await this.messages.show('Reporte eliminado');
     } catch (error) {

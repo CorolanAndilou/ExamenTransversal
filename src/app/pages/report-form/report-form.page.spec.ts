@@ -49,7 +49,7 @@ describe('ReportFormPage', () => {
 
     await page.takePhoto();
     expect(page.photo()).toBe('data:foto');
-    await page.takePhoto(); // cancelar conserva la foto anterior
+    await page.takePhoto();
     expect(page.photo()).toBe('data:foto');
     expect(page.photoError()).toBe('');
     await page.takePhoto();
@@ -68,7 +68,6 @@ describe('ReportFormPage', () => {
 
     expect(page.address()).toBe('Agustinas, Santiago');
 
-    // Si falla la API de direcciones, quedan las coordenadas
     getLocation.mockResolvedValueOnce({ latitude: -33.4, longitude: -70.6, accuracy: 12 });
     getAddress.mockRejectedValueOnce(new Error('sin red'));
     await page.getLocation();
@@ -97,12 +96,11 @@ describe('ReportFormPage', () => {
     expect(page.location()).toBeNull();
     expect(page.form.getRawValue().title).toBe('');
 
-    // Sin red: se conserva en el teléfono como no enviado
     page.form.patchValue({ title: 'Sin conexión', description: 'x' });
     await page.save();
     const all = await TestBed.inject(OfflineStorageService).load();
     expect(all.map((r) => r.synced)).toEqual([true, false]);
-    expect(vibrate).toHaveBeenCalledTimes(2); // vibra con y sin internet
+    expect(vibrate).toHaveBeenCalledTimes(2);
     expect(show.mock.calls).toEqual([['Reporte enviado'], ['Guardado en el teléfono, sin enviar']]);
     expect(page.sending()).toBe(false);
   });
@@ -147,7 +145,7 @@ describe('ReportFormPage', () => {
       await page.save();
     };
 
-    await edit('Sin red'); // queda pendiente de envío
+    await edit('Sin red');
     expect(await storage.load()).toEqual([
       { ...old, title: 'Sin red', status: 'resuelto', synced: false },
       { ...old, id: '6' },

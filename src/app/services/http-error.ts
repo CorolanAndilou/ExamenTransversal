@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-// Explica con palabras simples por qué falló internet
 export function explainError(error: unknown): string {
   const status = error instanceof HttpErrorResponse ? error.status : 0;
 

@@ -1,16 +1,13 @@
-// Valores permitidos para cada campo
 export type ReportCategory = 'bache' | 'luminaria' | 'microbasural' | 'senaletica' | 'fuga-agua';
 export type ReportPriority = 'baja' | 'media' | 'alta';
 export type ReportStatus = 'pendiente' | 'en-revision' | 'resuelto';
 
-// Lo que entrega el GPS
 export interface Place {
   latitude: number;
   longitude: number;
   accuracy: number;
 }
 
-// Forma que tiene un reporte
 export interface Report {
   id: string;
   title: string;
@@ -31,7 +28,6 @@ export interface Report {
   synced: boolean;
 }
 
-// Texto que ve la persona para cada categoría
 export const CATEGORY_LABELS: Record<ReportCategory, string> = {
   bache: 'Bache',
   luminaria: 'Luminaria',

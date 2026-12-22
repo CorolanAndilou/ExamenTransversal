@@ -93,7 +93,7 @@ describe('HomePage', () => {
 
     component.clearFilters();
     component.onSearch(new CustomEvent('ionInput', { detail: { value: 'luminaria' } }));
-    expect(ids()).toEqual(['1', '2', '3']); // también busca por categoría
+    expect(ids()).toEqual(['1', '2', '3']);
 
     component.clearFilters();
     expect(ids()).toEqual(['1', '2', '3']);

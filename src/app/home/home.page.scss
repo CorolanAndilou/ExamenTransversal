@@ -1,4 +1,3 @@
-// Aviso cuando no hay internet
 .offline {
   margin: 0;
   padding: 10px 16px;
@@ -28,7 +27,6 @@ ion-card {
   object-fit: cover;
 }
 
-// Reporte sin foto
 .empty {
   display: grid;
   place-items: center;
@@ -64,7 +62,6 @@ ion-card {
   font-size: 14px;
 }
 
-// Mientras llegan los reportes
 .loading {
   flex: 1;
 }

@@ -8,7 +8,6 @@ function canRetry(error: unknown): boolean {
   return error.status >= 500 || (error.status === 0 && navigator.onLine);
 }
 
-// Todas las peticiones a internet pasan por aquí
 export const apiInterceptor: HttpInterceptorFn = (request, next) => {
   const start = performance.now();
 

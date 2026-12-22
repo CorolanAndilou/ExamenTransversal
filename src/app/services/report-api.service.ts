@@ -9,12 +9,10 @@ import type { Report } from '../models/report.model';
 type ReportDto = Omit<Report, 'photo' | 'latitude' | 'longitude' | 'accuracy' | 'address'> &
   Partial<Pick<Report, 'photo' | 'latitude' | 'longitude' | 'accuracy' | 'address'>>;
 
-// Habla con la base de datos en internet (Firebase, por REST)
 @Injectable({ providedIn: 'root' })
 export class ReportApiService {
   private readonly http = inject(HttpClient);
 
-  // Lee todos los reportes de internet
   async getAll(): Promise<Report[]> {
     const url = `${environment.apiUrl}/reports.json`;
     const data = await firstValueFrom(this.http.get<Record<string, ReportDto> | null>(url));
@@ -29,13 +27,11 @@ export class ReportApiService {
     }));
   }
 
-  // Guarda el reporte en internet.
   async send(report: Report): Promise<void> {
     const url = `${environment.apiUrl}/reports/${report.id}.json`;
     await firstValueFrom(this.http.put(url, report));
   }
 
-  // Borra el reporte de internet
   async remove(id: string): Promise<void> {
     const url = `${environment.apiUrl}/reports/${id}.json`;
     await firstValueFrom(this.http.delete(url));
