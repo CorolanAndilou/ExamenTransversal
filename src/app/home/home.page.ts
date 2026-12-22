@@ -58,7 +58,7 @@ export class HomePage {
     const status = this.status();
 
     return this.reports().filter((report) => {
-      const matchesText = `${report.title} ${report.description} ${report.category}`.toLowerCase().includes(text);
+      const matchesText = `${report.title} ${report.description} ${this.labels[report.category]}`.toLowerCase().includes(text);
       const matchesStatus = status === 'todos' || report.status === status;
       return matchesText && matchesStatus;
     });
