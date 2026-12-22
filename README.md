@@ -12,7 +12,7 @@ Examen final de Desarrollo de Aplicaciones M√≥viles (IF206IINF), IP San Sebasti√
 
 ## Requisitos
 
-- Node.js 22 o superior y npm
+- Node.js 24.15 o superior y npm
 - Ionic CLI: `npm install -g @ionic/cli`
 - Para Android: Android Studio con el SDK 37. La app funciona desde Android 8 (API 26)
 
