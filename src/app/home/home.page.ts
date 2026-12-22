@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { RefresherCustomEvent } from '@ionic/angular';
 import {
   IonButton,
   IonButtons,
@@ -9,6 +10,8 @@ import {
   IonIcon,
   IonLabel,
   IonMenuButton,
+  IonRefresher,
+  IonRefresherContent,
   IonSearchbar,
   IonSegment,
   IonSegmentButton,
@@ -21,9 +24,11 @@ import { imageOutline } from 'ionicons/icons';
 import { StatusBadgeComponent } from '../components/status-badge/status-badge.component';
 import type { Report } from '../models/report.model';
 import { CATEGORY_LABELS } from '../models/report.model';
+import { MessageService } from '../services/message.service';
 import { OfflineStorageService } from '../services/offline-storage.service';
 import type { StatusFilter } from '../services/report-filter.service';
 import { ReportFilterService } from '../services/report-filter.service';
+import { ReportSyncService } from '../services/report-sync.service';
 
 @Component({
   selector: 'app-home',
@@ -38,6 +43,8 @@ import { ReportFilterService } from '../services/report-filter.service';
     IonIcon,
     IonLabel,
     IonMenuButton,
+    IonRefresher,
+    IonRefresherContent,
     IonSearchbar,
     IonSegment,
     IonSegmentButton,
@@ -49,6 +56,8 @@ import { ReportFilterService } from '../services/report-filter.service';
 })
 export class HomePage {
   private readonly storage = inject(OfflineStorageService);
+  private readonly sync = inject(ReportSyncService);
+  private readonly messages = inject(MessageService);
 
   readonly labels = CATEGORY_LABELS;
 
@@ -77,6 +86,18 @@ export class HomePage {
   // Ionic ejecuta esto cada vez que se entra a la página
   async ionViewWillEnter(): Promise<void> {
     this.reports.set(await this.storage.load());
+  }
+
+  // Se ejecuta al deslizar la lista hacia abajo
+  async refresh(event: RefresherCustomEvent): Promise<void> {
+    try {
+      this.reports.set(await this.sync.refresh());
+      await this.messages.show('Lista actualizada');
+    } catch {
+      await this.messages.show('Sin conexión. Mostramos lo guardado');
+    } finally {
+      await event.target.complete();
+    }
   }
 
   onSearch(event: CustomEvent): void {

@@ -1,8 +1,11 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import type { RefresherCustomEvent } from '@ionic/angular';
 
+import { MessageService } from '../services/message.service';
 import { ReportFilterService } from '../services/report-filter.service';
+import { ReportSyncService } from '../services/report-sync.service';
 
 import { HomePage } from './home.page';
 
@@ -10,8 +13,17 @@ describe('HomePage', () => {
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
 
+  const refresh = vi.fn();
+  const show = vi.fn().mockResolvedValue(undefined);
+
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ReportSyncService, useValue: { refresh } },
+        { provide: MessageService, useValue: { show } },
+      ],
+    });
     fixture = TestBed.createComponent(HomePage);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -81,5 +93,19 @@ describe('HomePage', () => {
   it('obedece el filtro elegido en el menú', () => {
     TestBed.inject(ReportFilterService).status.set('resuelto');
     expect(component.status()).toBe('resuelto');
+  });
+
+  it('al deslizar actualiza, y sin conexión conserva lo que había', async () => {
+    const complete = vi.fn().mockResolvedValue(undefined);
+    const event = { target: { complete } } as unknown as RefresherCustomEvent;
+    refresh.mockResolvedValueOnce([{ id: '1' }]).mockRejectedValueOnce(new Error('sin red'));
+
+    await component.refresh(event);
+    expect(component.reports().length).toBe(1);
+
+    await component.refresh(event);
+    expect(component.reports().length).toBe(1);
+    expect(show).toHaveBeenLastCalledWith('Sin conexión. Mostramos lo guardado');
+    expect(complete).toHaveBeenCalledTimes(2);
   });
 });

@@ -29,4 +29,18 @@ describe('ReportApiService', () => {
     request.flush(null);
     await expect(removing).resolves.toBeUndefined();
   });
+
+  it('lee los reportes y completa los datos vacíos', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const service = TestBed.inject(ReportApiService);
+    const http = TestBed.inject(HttpTestingController);
+
+    const reading = service.getAll();
+    http.expectOne(`${environment.apiUrl}/reports.json`).flush({ '7': { id: '7', title: 'Bache' } });
+    expect(await reading).toEqual([{ id: '7', title: 'Bache', photo: null, latitude: null, longitude: null }]);
+
+    const empty = service.getAll();
+    http.expectOne(`${environment.apiUrl}/reports.json`).flush(null);
+    expect(await empty).toEqual([]);
+  });
 });

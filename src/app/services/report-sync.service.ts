@@ -1,0 +1,26 @@
+import { Injectable, inject } from '@angular/core';
+
+import type { Report } from '../models/report.model';
+
+import { OfflineStorageService } from './offline-storage.service';
+import { ReportApiService } from './report-api.service';
+
+// Pone de acuerdo al teléfono con internet
+@Injectable({ providedIn: 'root' })
+export class ReportSyncService {
+  private readonly api = inject(ReportApiService);
+  private readonly storage = inject(OfflineStorageService);
+
+  // Trae los reportes de internet sin perder los que aún no se envían
+  async refresh(): Promise<Report[]> {
+    const online = await this.api.getAll();
+    const saved = await this.storage.load();
+
+    const pending = saved.filter((report) => !report.synced);
+    const others = online.filter((report) => !pending.some((item) => item.id === report.id));
+
+    const reports = [...others, ...pending];
+    await this.storage.save(reports);
+    return reports;
+  }
+}
