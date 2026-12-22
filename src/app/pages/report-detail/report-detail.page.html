@@ -11,7 +11,7 @@
   @if (report(); as item) {
   <h1>{{ item.title }}</h1>
   <p>{{ item.description }}</p>
-  <p>Categoría: {{ item.category }}</p>
+  <p>Categoría: {{ labels[item.category] }}</p>
   <p>Prioridad: {{ item.priority }}</p>
   <p>Estado: <app-status-badge [status]="item.status" /></p>
   @if (item.latitude !== null) {

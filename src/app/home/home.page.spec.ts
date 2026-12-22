@@ -37,7 +37,42 @@ describe('HomePage', () => {
     fixture.detectChanges();
 
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelectorAll('ion-item').length).toBe(2);
-    expect(page.querySelectorAll('ion-thumbnail').length).toBe(1);
+    expect(page.querySelectorAll('ion-card').length).toBe(2);
+    expect(page.querySelectorAll('ion-card img').length).toBe(1);
+  });
+
+  it('busca por texto, filtra por estado y permite limpiar', () => {
+    const base = {
+      description: '',
+      category: 'luminaria',
+      priority: 'media',
+      createdAt: '',
+      photo: null,
+      latitude: null,
+      longitude: null,
+      synced: true,
+    } as const;
+    component.reports.set([
+      { ...base, id: '1', title: 'Bache grande', status: 'pendiente' },
+      { ...base, id: '2', title: 'Bache chico', status: 'resuelto' },
+      { ...base, id: '3', title: 'Poste', description: 'sin luz', status: 'pendiente' },
+    ]);
+    const ids = (): string[] => component.visible().map((report) => report.id);
+    expect(ids()).toEqual(['1', '2', '3']);
+
+    component.onSearch(new CustomEvent('ionInput', { detail: { value: ' BACHE ' } }));
+    expect(ids()).toEqual(['1', '2']);
+    component.onStatus(new CustomEvent('ionChange', { detail: { value: 'pendiente' } }));
+    expect(ids()).toEqual(['1']);
+    component.onSearch(new CustomEvent('ionInput', { detail: { value: 'xyz' } }));
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No encontramos reportes');
+
+    component.clearFilters();
+    component.onSearch(new CustomEvent('ionInput', { detail: { value: 'luminaria' } }));
+    expect(ids()).toEqual(['1', '2', '3']); // también busca por categoría
+
+    component.clearFilters();
+    expect(ids()).toEqual(['1', '2', '3']);
   });
 });

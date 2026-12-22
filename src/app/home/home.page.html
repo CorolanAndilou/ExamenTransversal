@@ -5,25 +5,46 @@
 </ion-header>
 
 <ion-content>
-  <ion-list>
-    @for (report of reports(); track report.id) {
-    <ion-item button [routerLink]="['/tabs/home/reporte', report.id]">
+  @if (reports().length > 0) {
+  <ion-searchbar
+    placeholder="Buscar reporte"
+    [debounce]="300"
+    [value]="search()"
+    (ionInput)="onSearch($event)"
+  ></ion-searchbar>
+
+  <ion-segment [scrollable]="true" [value]="status()" (ionChange)="onStatus($event)">
+    <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
+    <ion-segment-button value="pendiente"><ion-label>Pendiente</ion-label></ion-segment-button>
+    <ion-segment-button value="en-revision"><ion-label>En revisión</ion-label></ion-segment-button>
+    <ion-segment-button value="resuelto"><ion-label>Resuelto</ion-label></ion-segment-button>
+  </ion-segment>
+  } @for (report of visible(); track report.id) {
+  <ion-card button [routerLink]="['/tabs/home/reporte', report.id]">
+    <div class="row">
       @if (report.photo) {
-      <ion-thumbnail slot="start">
-        <img [src]="report.photo" [alt]="'Foto de ' + report.title" />
-      </ion-thumbnail>
+      <img class="picture" [src]="report.photo" [alt]="'Foto de ' + report.title" />
+      } @else {
+      <div class="picture empty"><ion-icon name="image-outline" aria-hidden="true"></ion-icon></div>
       }
-      <ion-label>
+      <div class="info">
         <h2>{{ report.title }}</h2>
         <app-status-badge [status]="report.status" />
-        <p>{{ report.category }}</p>
-        <p>{{ report.synced ? 'Enviado' : 'Sin enviar' }}</p>
-      </ion-label>
-    </ion-item>
-    } @empty {
-    <ion-item>
-      <ion-label>Todavía no hay reportes</ion-label>
-    </ion-item>
+        <p>{{ labels[report.category] }} · {{ report.synced ? 'Enviado' : 'Sin enviar' }}</p>
+      </div>
+    </div>
+  </ion-card>
+  } @empty {
+  <div class="message">
+    @if (reports().length === 0) {
+    <h2>Todavía no hay reportes</h2>
+    <p>Cuando veas un problema en la calle, regístralo aquí.</p>
+    <ion-button routerLink="/tabs/nuevo">Crear primer reporte</ion-button>
+    } @else {
+    <h2>No encontramos reportes</h2>
+    <p>Prueba con otra palabra u otro estado.</p>
+    <ion-button (click)="clearFilters()">Limpiar filtros</ion-button>
     }
-  </ion-list>
+  </div>
+  }
 </ion-content>

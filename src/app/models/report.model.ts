@@ -21,3 +21,12 @@ export interface Report {
   // false = guardado en el teléfono, pero aún no enviado
   synced: boolean;
 }
+
+// Texto que ve la persona para cada categoría
+export const CATEGORY_LABELS: Record<ReportCategory, string> = {
+  bache: 'Bache',
+  luminaria: 'Luminaria',
+  microbasural: 'Microbasural',
+  senaletica: 'Señalética',
+  'fuga-agua': 'Fuga de agua',
+};

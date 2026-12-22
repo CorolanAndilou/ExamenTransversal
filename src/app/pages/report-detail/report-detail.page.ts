@@ -14,6 +14,7 @@ import {
 
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import type { Report } from '../../models/report.model';
+import { CATEGORY_LABELS } from '../../models/report.model';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { ReportApiService } from '../../services/report-api.service';
 
@@ -40,6 +41,7 @@ export class ReportDetailPage {
   private readonly nav = inject(NavController);
   private readonly route = inject(ActivatedRoute);
 
+  readonly labels = CATEGORY_LABELS;
   readonly report = signal<Report | null>(null);
   readonly sending = signal(false);
   readonly deleting = signal(false);

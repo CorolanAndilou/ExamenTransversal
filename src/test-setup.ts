@@ -14,3 +14,6 @@ if (!window.matchMedia) {
       dispatchEvent: () => false,
     }) as MediaQueryList;
 }
+
+// ion-segment usa scrollTo, que no existe en el navegador simulado de las pruebas
+Element.prototype.scrollTo = (): void => undefined;
