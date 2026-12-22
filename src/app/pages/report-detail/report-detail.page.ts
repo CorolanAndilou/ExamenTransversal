@@ -15,6 +15,7 @@ import {
 import { StatusBadgeComponent } from '../../components/status-badge/status-badge.component';
 import type { Report } from '../../models/report.model';
 import { CATEGORY_LABELS } from '../../models/report.model';
+import { explainError } from '../../services/http-error';
 import { MessageService } from '../../services/message.service';
 import { OfflineStorageService } from '../../services/offline-storage.service';
 import { ReportApiService } from '../../services/report-api.service';
@@ -64,8 +65,8 @@ export class ReportDetailPage {
       await this.storage.update(sent);
       this.report.set(sent);
       await this.messages.show('Reporte enviado');
-    } catch {
-      this.errorText.set('No se pudo enviar. Revisa tu conexión e intenta de nuevo.');
+    } catch (error) {
+      this.errorText.set(explainError(error));
     } finally {
       this.sending.set(false);
     }
@@ -81,8 +82,8 @@ export class ReportDetailPage {
       await this.storage.remove(report.id); // teléfono
       await this.nav.navigateBack('/tabs/home');
       await this.messages.show('Reporte eliminado');
-    } catch {
-      this.errorText.set('No se pudo eliminar. Revisa tu conexión e intenta de nuevo.');
+    } catch (error) {
+      this.errorText.set(explainError(error));
     } finally {
       this.deleting.set(false);
     }

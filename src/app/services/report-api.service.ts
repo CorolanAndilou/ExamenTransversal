@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom, timeout } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import type { Report } from '../models/report.model';
@@ -17,7 +17,7 @@ export class ReportApiService {
   // Lee todos los reportes de internet
   async getAll(): Promise<Report[]> {
     const url = `${environment.apiUrl}/reports.json`;
-    const data = await firstValueFrom(this.http.get<Record<string, ReportDto> | null>(url).pipe(timeout(10000)));
+    const data = await firstValueFrom(this.http.get<Record<string, ReportDto> | null>(url));
 
     return Object.values(data ?? {}).map((item) => ({
       ...item,
@@ -28,15 +28,15 @@ export class ReportApiService {
     }));
   }
 
-  // Guarda el reporte en internet. Si tarda más de 10 segundos, falla
+  // Guarda el reporte en internet.
   async send(report: Report): Promise<void> {
     const url = `${environment.apiUrl}/reports/${report.id}.json`;
-    await firstValueFrom(this.http.put(url, report).pipe(timeout(10000)));
+    await firstValueFrom(this.http.put(url, report));
   }
 
   // Borra el reporte de internet
   async remove(id: string): Promise<void> {
     const url = `${environment.apiUrl}/reports/${id}.json`;
-    await firstValueFrom(this.http.delete(url).pipe(timeout(10000)));
+    await firstValueFrom(this.http.delete(url));
   }
 }
