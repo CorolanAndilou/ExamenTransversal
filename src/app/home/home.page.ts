@@ -26,7 +26,7 @@ import { addIcons } from 'ionicons';
 import { addOutline, imageOutline } from 'ionicons/icons';
 
 import { StatusBadgeComponent } from '../components/status-badge/status-badge.component';
-import { CATEGORY_LABELS } from '../models/report.model';
+import { CATEGORY_LABELS, STATUS_LABELS } from '../models/report.model';
 import { ConnectionService } from '../services/connection.service';
 import { MessageService } from '../services/message.service';
 import { OfflineStorageService } from '../services/offline-storage.service';
@@ -68,6 +68,7 @@ export class HomePage {
   private readonly messages = inject(MessageService);
 
   readonly labels = CATEGORY_LABELS;
+  readonly statusLabels = STATUS_LABELS;
 
   readonly reports = this.storage.reports;
   readonly online = inject(ConnectionService).online;
@@ -80,7 +81,14 @@ export class HomePage {
     const status = this.status();
 
     return this.reports().filter((report) => {
-      const matchesText = `${report.title} ${report.description} ${this.labels[report.category]}`
+      const matchesText = [
+        report.title,
+        report.description,
+        this.labels[report.category],
+        this.statusLabels[report.status],
+        report.status,
+      ]
+        .join(' ')
         .toLowerCase()
         .includes(text);
       const matchesStatus = status === 'todos' || report.status === status;

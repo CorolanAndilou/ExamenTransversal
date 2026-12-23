@@ -35,3 +35,9 @@ export const CATEGORY_LABELS: Record<ReportCategory, string> = {
   senaletica: 'Señalética',
   'fuga-agua': 'Fuga de agua',
 };
+
+export const STATUS_LABELS: Record<ReportStatus, string> = {
+  pendiente: 'Pendiente',
+  'en-revision': 'En revisión',
+  resuelto: 'Resuelto',
+};

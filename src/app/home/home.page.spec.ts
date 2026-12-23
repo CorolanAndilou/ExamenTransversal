@@ -95,6 +95,11 @@ describe('HomePage', () => {
     component.onSearch(new CustomEvent('ionInput', { detail: { value: 'luminaria' } }));
     expect(ids()).toEqual(['1', '2', '3']);
 
+    component.onSearch(new CustomEvent('ionInput', { detail: { value: 'Resuelto' } }));
+    expect(ids()).toEqual(['2']);
+    component.onSearch(new CustomEvent('ionInput', { detail: { value: 'pendiente' } }));
+    expect(ids()).toEqual(['1', '3']);
+
     component.clearFilters();
     expect(ids()).toEqual(['1', '2', '3']);
   });
